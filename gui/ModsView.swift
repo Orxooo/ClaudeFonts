@@ -11,7 +11,7 @@ struct ModsView: View {
     @State private var showLog = false
     @State private var query = ModsQuery()
     @State private var visibleLimit = 40
-    @State private var detail: ModListing?
+    @Binding var detail: ModListing?
     private let accent = WorkspaceDesign.accent
 
     var body: some View {
@@ -54,7 +54,6 @@ struct ModsView: View {
         .task { await store.start() }
         .onChange(of:search) { _,_ in visibleLimit = 40 }
         .onChange(of:query) { _,_ in visibleLimit = 40 }
-        .sheet(item:$detail) { entry in detailView(entry).buttonStyle(WorkspaceActionStyle()) }
     }
 
     private var statusCard: some View {
@@ -183,7 +182,7 @@ struct ModsView: View {
         let byline: String = entry.author + " · " + entry.pluginID
         return [origin, metrics(entry), byline].joined(separator:"\n")
     }
-    private func detailView(_ entry: ModListing) -> some View {
+    func detailView(_ entry: ModListing) -> some View {
         VStack(alignment:.leading,spacing:16) {
             HStack {
                 Text(entry.name).font(.system(size:24,weight:.semibold))

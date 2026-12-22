@@ -57,7 +57,7 @@ struct WorkspaceView: View {
         var action: (() -> Void)?
     }
     @State var prompt: Prompt?
-    @State private var confirmedAction: (() -> Void)?
+    @State private var modDetail: ModListing?
     @State var showApplying = false
     @State var showDetails = false
     @State var themeDraft: WorkspaceThemeDraft?
@@ -210,7 +210,7 @@ struct WorkspaceView: View {
                     case .code: code
                     case .background: background
                     case .themes: themes
-                    case .mods: ModsView(store:mods, zh:lang == .zh, locked:model.busy || applyingSelection)
+                    case .mods: modsView
                     case .logs: logs
                     }
                 }
@@ -238,6 +238,14 @@ struct WorkspaceView: View {
         }
     }
 
+    private var modsView: ModsView {
+        ModsView(store: mods, zh: lang == .zh, locked: model.busy || applyingSelection, detail: $modDetail)
+    }
+
+    private var presentingDialog: Bool {
+        showApplying || prompt != nil || themeDraft != nil || showHelp || modDetail != nil
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             sidebar.padding(.leading, Layout.gap)
@@ -253,6 +261,18 @@ struct WorkspaceView: View {
                                center: .topTrailing, startRadius: 0, endRadius: 680)
             }
         }
+        .disabled(presentingDialog || applyingSelection || mods.busy)
+        .allowsHitTesting(!presentingDialog)
+        // A system sheet dims the entire rectangular frame, including the transparent corners.
+        .overlay {
+            if presentingDialog {
+                Color.black.opacity(0.24)
+                dialog
+                    .background(surface)
+                    .clipShape(RoundedRectangle(cornerRadius: WorkspaceDesign.barRadius))
+                    .shadow(color: .black.opacity(0.19), radius: 26, y: 12)
+            }
+        }
         .clipShape(RoundedRectangle(cornerRadius: WorkspaceDesign.barRadius + Layout.gap, style: .circular))
         .containerBackground(.clear, for: .window)
         .ignoresSafeArea(.container, edges: .top)
@@ -260,7 +280,6 @@ struct WorkspaceView: View {
         .tint(accent)
         .focusEffectDisabled()
         .scrollIndicators(.never)
-        .disabled(applyingSelection || mods.busy)
         .onAppear {
             model.loadFonts()
             model.loadConfig()
@@ -275,12 +294,12 @@ struct WorkspaceView: View {
             permissionGranted = nil
             model.appMgmtDenied = false
         }
-        .sheet(item: $themeDraft) { draft in WorkspaceThemeNameSheet(model: model, draft: draft) }
-        .sheet(item: $prompt, onDismiss: {
-            let action = confirmedAction
-            confirmedAction = nil
-            action?()
-        }) { item in
+    }
+
+    @ViewBuilder private var dialog: some View {
+        if showApplying {
+            applyingSheet
+        } else if let item = prompt {
             VStack(alignment: .leading, spacing: 16) {
                 Text(item.title).font(.title2.bold())
                 Text(item.message).fixedSize(horizontal: false, vertical: true)
@@ -291,17 +310,22 @@ struct WorkspaceView: View {
                             .buttonStyle(WorkspaceActionStyle()).keyboardShortcut(.cancelAction)
                     }
                     Button(item.confirm) {
-                        confirmedAction = item.action
                         prompt = nil
+                        item.action?()
                     }
                     .buttonStyle(WorkspaceActionStyle(prominent: true, destructive: item.destructive))
                 }
             }
             .padding(26).frame(width: 440)
-            .focusEffectDisabled()
+            .onExitCommand { prompt = nil }
+        } else if let draft = themeDraft {
+            WorkspaceThemeNameSheet(model: model, draft: draft) { themeDraft = nil }
+                .id(draft.id)
+        } else if showHelp {
+            helpSheet
+        } else if let entry = modDetail {
+            modsView.detailView(entry).buttonStyle(WorkspaceActionStyle())
         }
-        .sheet(isPresented: $showApplying) { applyingSheet.scrollIndicators(.never) }
-        .sheet(isPresented: $showHelp) { helpSheet.scrollIndicators(.never) }
     }
 
     var heading: some View {
@@ -497,7 +521,7 @@ struct WorkspaceView: View {
             tab = .logs
             if ok {
                 model.openTarget()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { prompt = Prompt(title: t("sheet.restart.title"), message: t("sheet.restart.body")) }
+                prompt = Prompt(title: t("sheet.restart.title"), message: t("sheet.restart.body"))
             }
         }
     }
@@ -521,7 +545,6 @@ struct WorkspaceView: View {
                 .font(.system(size: 11.5)).foregroundStyle(.secondary)
         }
         .padding(25).frame(width: 520)
-        .interactiveDismissDisabled()
     }
 
     var helpSheet: some View {
@@ -568,6 +591,7 @@ struct WorkspaceView: View {
                     .font(.system(size: 11)).foregroundStyle(.secondary)
                 Spacer()
                 Button(t("sheet.ok")) { showHelp = false }
+                    .keyboardShortcut(.cancelAction)
                     .buttonStyle(WorkspaceActionStyle(prominent: true))
             }
             .padding(.horizontal, 27).padding(.vertical, 16)

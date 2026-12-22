@@ -112,9 +112,9 @@ struct WorkspaceThemeNameSheet: View {
     @ObservedObject var model: Model
     let draft: WorkspaceThemeDraft
     @State private var name: String
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
-    init(model: Model, draft: WorkspaceThemeDraft) {
+    let dismiss: () -> Void
+    init(model: Model, draft: WorkspaceThemeDraft, dismiss: @escaping () -> Void) {
+        self.dismiss = dismiss
         self.model = model; self.draft = draft; _name = State(initialValue: draft.name)
     }
     var body: some View {
@@ -124,12 +124,12 @@ struct WorkspaceThemeNameSheet: View {
             TextField(l("主题名称", "Theme name"), text: $name).modifier(WorkspaceInputStyle())
             HStack {
                 Spacer()
-                Button(t("sheet.cancel")) { dismiss() }.buttonStyle(WorkspaceActionStyle())
+                Button(t("sheet.cancel")) { dismiss() }.buttonStyle(WorkspaceActionStyle()).keyboardShortcut(.cancelAction)
                 Button(l("保存", "Save")) { model.saveTheme(name: name, replacing: draft.replacing); if !model.themeError { dismiss() } }
                     .buttonStyle(WorkspaceActionStyle(prominent: true))
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || name.count > 60)
             }
             if model.themeError { Text(model.themeMessage).font(.caption).foregroundStyle(.red) }
-        }.padding(28).frame(width: 420).background(WorkspaceDesign.surface(scheme))
+        }.padding(28).frame(width: 420)
     }
 }
