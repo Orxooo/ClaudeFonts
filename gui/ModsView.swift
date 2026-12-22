@@ -210,7 +210,35 @@ struct ModsView: View {
 
     private var installed: some View {
         VStack(alignment:.leading, spacing:12) {
-            Text(l("已安装插件与 Mods", "Installed plugins and Mods")).font(.system(size:18, weight:.semibold))
+            HStack {
+                Text(l("已安装插件与 Mods", "Installed plugins and Mods")).font(.system(size:18, weight:.semibold))
+                Spacer()
+                if store.checkingUpdates {
+                    ProgressView().controlSize(.small)
+                    Text(l("正在检查版本…", "Checking versions…"))
+                } else {
+                    Button(l("检查全部更新", "Check all for updates")) {
+                        Task { await store.checkUpdates() }
+                    }.disabled(!store.canMutate || locked)
+                    let pending = store.pendingUpdates
+                    if !pending.isEmpty {
+                        Button(l("全部更新（\(pending.count)）", "Update all (\(pending.count))")) {
+                            store.enqueueAllUpdates()
+                        }
+                        .buttonStyle(WorkspaceActionStyle(prominent: true))
+                        .disabled(!store.canMutate || locked)
+                        .help(l("加入待应用列表，保留已选操作", "Queue updates without replacing selected actions"))
+                    }
+                }
+            }
+            if !store.updateResults.isEmpty && !store.checkingUpdates {
+                let current = store.updateResults.values.filter { $0 == .current }.count
+                let unknown = store.updateResults.values.filter { $0 == .unknown }.count
+                let newer = store.updateResults.count - current - unknown
+                Text(l("\(newer) 项可更新 · \(current) 项已是最新 · \(unknown) 项版本未知",
+                       "\(newer) updates · \(current) up to date · \(unknown) unknown"))
+                    .font(.callout).foregroundStyle(accent)
+            }
             Text(l("官方列表也包含普通插件。此处仅修改用户级安装；其他作用域保留为只读。卸载会保留插件数据。", "The official list also includes regular plugins. Only user-scope installations are editable here; other scopes are read-only. Uninstall keeps plugin data."))
                 .font(.system(size:12)).foregroundStyle(.secondary)
             let entries = store.installed.filter { matches([$0.pluginID]) }
@@ -219,7 +247,19 @@ struct ModsView: View {
                 row(title:entry.pluginID, detail:"v\(entry.version) · \(entry.scope) · " + (entry.enabled ? l("已启用", "Enabled") : l("已停用", "Disabled")), footnote:"") {
                     if entry.isUser && ModOperation.supportsLifecycle(entry.pluginID) {
                         queueButton(entry.enabled ? .disable : .enable, entry.pluginID)
-                        queueButton(.update, entry.pluginID)
+                        switch store.updateResults[entry.id] {
+                        case .newer(let version):
+                            Text("→ " + version).foregroundStyle(accent)
+                            queueButton(.update, entry.pluginID)
+                        case .current:
+                            Label(l("已是最新", "Up to date"), systemImage: "checkmark").foregroundStyle(.secondary)
+                        case .unknown:
+                            Text(l("版本未知", "Version unknown")).foregroundStyle(.secondary)
+                        case nil:
+                            Button(l("检查更新", "Check for updates")) {
+                                Task { await store.checkUpdates(only: entry.id) }
+                            }.disabled(!store.canMutate || locked)
+                        }
                         queueButton(.uninstall, entry.pluginID)
                     } else { Text(l("只读", "Read-only")).foregroundStyle(.secondary) }
                 }

@@ -337,3 +337,86 @@ struct ModsCLI {
         }.value
     }
 }
+
+enum ModUpdate: Equatable, Sendable {
+    case current, unknown, newer(String)
+
+    static func compare(_ local: String, _ remote: String) -> Self {
+        func numbers(_ value: String) -> [Int]? {
+            guard value.range(of: #"^v?[0-9]+\.[0-9]+\.[0-9]+$"#, options: .regularExpression) != nil else { return nil }
+            let parts = value.drop(while: { $0 == "v" }).split(separator: ".").compactMap { Int($0) }
+            return parts.count == 3 ? parts : nil
+        }
+        guard let a = numbers(local), let b = numbers(remote) else { return .unknown }
+        if a == b { return .current }
+        return a.lexicographicallyPrecedes(b) ? .newer(remote) : .unknown
+    }
+}
+
+// Share a marketplace manifest across all its plugins for this check only.
+actor ModUpdateCheck {
+    private let fetch: @Sendable (URL) async throws -> Data
+    private var requests: [URL: Task<Data, Error>] = [:]
+
+    init(fetch: @escaping @Sendable (URL) async throws -> Data) { self.fetch = fetch }
+
+    private func json(_ url: URL) async throws -> [String: Any] {
+        let request = requests[url] ?? Task { try await fetch(url) }
+        requests[url] = request
+        let data = try await request.value
+        return try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+    }
+
+    func check(_ item: InstalledMod, market: ModMarketplace) async -> ModUpdate {
+        do {
+            guard market.source == "github", let raw = market.repo else { return .unknown }
+            let repo = try ModsRepository.parse(raw)
+            let base = URL(string: "https://raw.githubusercontent.com/")!
+            let manifest = try await json(base.appendingPathComponent(repo + "/HEAD/.claude-plugin/marketplace.json"))
+            guard manifest["name"] as? String == market.name,
+                  let entries = manifest["plugins"] as? [[String: Any]],
+                  let entry = entries.first(where: { ($0["name"] as? String ?? "") + "@" + market.name == item.pluginID })
+            else { return .unknown }
+            if let version = entry["version"] as? String {
+                return .compare(item.version, version)
+            }
+            let sourceRepo: String
+            let path: String
+            let revision: String
+            if let local = entry["source"] as? String, local.hasPrefix("./") {
+                sourceRepo = repo
+                path = String(local.dropFirst(2))
+                revision = "HEAD"
+            } else if let source = entry["source"] as? [String: Any],
+                      let location = source["repo"] as? String ?? source["url"] as? String,
+                      source["ref"] == nil {
+                sourceRepo = try ModsRepository.parse(location)
+                path = source["path"] as? String ?? ""
+                revision = source["sha"] as? String ?? "HEAD"
+            } else { return .unknown }
+            guard !path.split(separator: "/").contains(".."),
+                  revision == "HEAD" || revision.range(of: #"^[a-f0-9]{40}$"#, options: .regularExpression) != nil
+            else { return .unknown }
+            if item.version.range(of: #"^[a-f0-9]{12,40}$"#, options: .regularExpression) != nil {
+                let api = URL(string: "https://api.github.com/repos/")!.appendingPathComponent(sourceRepo)
+                let sha: String
+                if revision == "HEAD" {
+                    let head = try await json(api.appendingPathComponent("commits/HEAD"))
+                    guard let id = head["sha"] as? String, id.count == 40 else { return .unknown }
+                    sha = id
+                } else { sha = revision }
+                if sha.hasPrefix(item.version) { return .current }
+                guard path.isEmpty else { return .unknown }
+                let comparison = try await json(api.appendingPathComponent("compare/\(item.version)...\(sha)"))
+                guard comparison["status"] as? String == "ahead" else { return .unknown }
+                return .newer(String(sha.prefix(item.version.count)))
+            }
+            let url = base.appendingPathComponent(sourceRepo + "/" + revision)
+                .appendingPathComponent(path).appendingPathComponent(".claude-plugin/plugin.json")
+            let plugin = try await json(url)
+            guard plugin["name"] as? String == entry["name"] as? String,
+                  let version = plugin["version"] as? String else { return .unknown }
+            return .compare(item.version, version)
+        } catch { return .unknown }
+    }
+}

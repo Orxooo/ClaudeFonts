@@ -71,6 +71,42 @@ import Foundation
         collision.enqueue(.install,"desk@awesome-claude-code-mods")
         let applied = await collision.apply()
         check("changed marketplace identity blocks installation before mutation", !applied && !FileManager.default.fileExists(atPath:mutated.path) && collision.queue.count == 1)
+        check("numeric semver order", ModUpdate.compare("1.2.9", "1.2.10") == .newer("1.2.10"))
+        check("no downgrade", ModUpdate.compare("2.0.0", "1.9.9") == .unknown)
+        check("unknown version is not current", ModUpdate.compare("unknown", "unknown") == .unknown)
+        let updateCLI = temp.appendingPathComponent("check-cli")
+        let listing = """
+        #!/bin/sh
+        case "$1 $2" in
+          "--version ") echo '2.1.310 (Claude Code)';;
+          "plugin list") echo '[{"id":"a@test","scope":"user","version":"1.0.0","enabled":true},{"id":"b@test","scope":"user","version":"1.0.1","enabled":true},{"id":"c@test","scope":"user","version":"abcdef012345","enabled":true},{"id":"d@test","scope":"user","version":"1.0.0","enabled":true}]';;
+          "plugin marketplace") echo '[{"name":"test","source":"github","repo":"owner/test"}]';;
+          *) exit 1;;
+        esac
+        """
+        try Data(listing.utf8).write(to:updateCLI)
+        try FileManager.default.setAttributes([.posixPermissions:0o700],ofItemAtPath:updateCLI.path)
+        let updates = ModsStore(executable:updateCLI,storageDirectory:temp,fetch: { url in
+            if url.path.hasSuffix("marketplace.json") {
+                return Data(#"{"name":"test","plugins":[{"name":"a","version":"1.0.1"},{"name":"b","source":"./b"},{"name":"c","source":{"source":"github","repo":"owner/c"}},{"name":"d","source":"./d"}]}"#.utf8)
+            }
+            if url.path.hasSuffix("/b/.claude-plugin/plugin.json") { return Data(#"{"name":"b","version":"1.0.1"}"#.utf8) }
+            if url.path.hasSuffix("commits/HEAD") { return Data(#"{"sha":"abcdef012345abcdef012345abcdef012345abcd"}"#.utf8) }
+            throw ModsError.invalid("offline")
+        })
+        await updates.refresh()
+        await updates.checkUpdates(only:updates.installed[1].id)
+        check("single check stays scoped", updates.updateResults.count == 1 && updates.pendingUpdates.isEmpty)
+        await updates.checkUpdates()
+        check("only confirmed newer version eligible", updates.pendingUpdates.map(\.pluginID) == ["a@test"])
+        check("matching commit and version are current", updates.updateResults.values.filter { $0 == .current }.count == 2)
+        check("unreachable source stays unknown", updates.updateResults[updates.installed[3].id] == .unknown)
+        updates.enqueue(.disable,"a@test")
+        updates.enqueueAllUpdates()
+        check("batch preserves other actions", updates.queue.map(\.kind) == [.disable])
+        updates.queue.removeAll()
+        updates.enqueueAllUpdates()
+        check("batch queues without applying", updates.queue == [ModOperation(kind:.update, pluginID:"a@test")])
         print("All \(count) discovery checks passed")
     }
 }

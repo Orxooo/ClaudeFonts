@@ -85,12 +85,31 @@ struct WorkspaceView: View {
     private enum Layout {
         static let gap: CGFloat = 16
         static let sidebarInset: CGFloat = 10
-        static let windowControls: CGFloat = 34
         static let barHeight: CGFloat = 70
+    }
+
+    private var sidebarToggle: some View {
+        Button {
+            withAnimation(motion) { compact.toggle() }
+        } label: {
+            Image(systemName: "sidebar.left").foregroundStyle(accent).frame(width: 30, height: 30)
+        }
+        .buttonStyle(.plain)
+        .help(l("切换侧边栏", "Toggle sidebar"))
+        .keyboardShortcut("s", modifiers: [.command, .control])
     }
 
     private var sidebar: some View {
         VStack(spacing: 5) {
+            HStack(spacing: 0) {
+                WorkspaceWindowControls().fixedSize()
+                if !compact {
+                    Spacer()
+                    sidebarToggle
+                }
+            }
+            .padding(.horizontal, compact ? 0 : 10)
+            .frame(height: 42)
             HStack(spacing: 4) {
                 Image(nsImage: NSApplication.shared.applicationIconImage)
                     .resizable().frame(width: 36, height: 36)
@@ -101,7 +120,8 @@ struct WorkspaceView: View {
             }
             .padding(.leading, compact ? 0 : 6)
             .frame(maxWidth: .infinity, alignment: compact ? .center : .leading)
-            .frame(height: Layout.barHeight)
+            .frame(height: 48)
+            .padding(.bottom, 6)
             ForEach(WorkspaceTab.allCases) { item in
                 if item == .mods { Divider().padding(9) }
                 Button { tab = item } label: {
@@ -220,30 +240,10 @@ struct WorkspaceView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            VStack(spacing: 0) {
-                HStack {
-                    Spacer()
-                    Button {
-                        withAnimation(motion) { compact.toggle() }
-                    } label: {
-                        Image(systemName: "sidebar.left").foregroundStyle(accent).frame(width: 32, height: 30)
-                    }
-                    .buttonStyle(.plain)
-                    .help(l("切换侧边栏", "Toggle sidebar"))
-                    .keyboardShortcut("s", modifiers: [.command, .control])
-                }
-                .padding(.trailing, compact ? 0 : 8)
-                .offset(x: compact ? 19 : 0)
-                .frame(height: Layout.windowControls)
-                sidebar
-            }
-            .frame(width: compact ? 82 : 196)
-            .padding(.leading, Layout.gap)
-            detail.padding(.top, Layout.windowControls)
+            sidebar.padding(.leading, Layout.gap)
+            detail
         }
-        .padding(.bottom, Layout.gap)
-        .frame(maxWidth: 1360)
-        .frame(maxWidth: .infinity)
+        .padding(.vertical, Layout.gap)
         .background {
             ZStack {
                 quiet
@@ -253,6 +253,8 @@ struct WorkspaceView: View {
                                center: .topTrailing, startRadius: 0, endRadius: 680)
             }
         }
+        .clipShape(RoundedRectangle(cornerRadius: WorkspaceDesign.barRadius + Layout.gap, style: .circular))
+        .containerBackground(.clear, for: .window)
         .ignoresSafeArea(.container, edges: .top)
         .frame(minWidth: 1040, minHeight: 640)
         .tint(accent)
@@ -304,6 +306,7 @@ struct WorkspaceView: View {
 
     var heading: some View {
         HStack(spacing: 12) {
+            if compact { sidebarToggle }
             VStack(alignment: .leading, spacing: 3) {
                 Text(tab.title(lang))
                     .font(.system(size: 21, weight: .semibold))

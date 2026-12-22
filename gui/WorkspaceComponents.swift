@@ -4,6 +4,7 @@ import SwiftUI
 import AppKit
 
 enum WorkspaceDesign {
+    static let barRadius: CGFloat = 22
     static let accent = Color(hex: 0x7145CC)
     static func ink(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0xF2F2F6 : 0x24242C) }
     static func canvas(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0x1B1B21 : 0xF1F2F6) }
@@ -23,7 +24,7 @@ extension View {
     }
 
     func floatingBar() -> some View {
-        glassEffect(.regular, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        glassEffect(.regular, in: RoundedRectangle(cornerRadius: WorkspaceDesign.barRadius, style: .circular))
     }
 }
 
@@ -368,4 +369,42 @@ extension WorkspaceView {
         .background(color.opacity(0.09), in: RoundedRectangle(cornerRadius: WorkspaceDesign.radius))
         .floatingCard(WorkspaceDesign.radius)
     }
+}
+
+// Keep the system window actions inside the floating sidebar.
+struct WorkspaceWindowControls: NSViewRepresentable {
+    final class Controls: NSStackView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let window else { return }
+            window.isOpaque = false
+            window.backgroundColor = .clear
+            for type in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+                window.standardWindowButton(type)?.isHidden = true
+            }
+            for button in arrangedSubviews.compactMap({ $0 as? NSButton }) {
+                button.target = window
+            }
+        }
+    }
+
+    func makeNSView(context: Context) -> Controls {
+        let view = Controls()
+        view.orientation = .horizontal
+        view.spacing = 6
+        let actions: [(NSWindow.ButtonType, Selector)] = [
+            (.closeButton, #selector(NSWindow.performClose(_:))),
+            (.miniaturizeButton, #selector(NSWindow.performMiniaturize(_:))),
+            (.zoomButton, #selector(NSWindow.toggleFullScreen(_:)))
+        ]
+        for (type, action) in actions {
+            if let button = NSWindow.standardWindowButton(type, for: [.titled, .closable, .miniaturizable, .resizable]) {
+                button.action = action
+                view.addArrangedSubview(button)
+            }
+        }
+        return view
+    }
+
+    func updateNSView(_ view: Controls, context: Context) {}
 }

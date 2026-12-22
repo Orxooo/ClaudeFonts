@@ -7,6 +7,8 @@ import Combine
     @Published var installed: [InstalledMod] = []
     @Published var marketplaces: [ModMarketplace] = []
     @Published var available: [AvailableMod] = []
+    @Published private(set) var updateResults: [String: ModUpdate] = [:]
+    @Published private(set) var checkingUpdates = false
     @Published var queue: [ModOperation] = []
     @Published var busy = false
     @Published var catalogBusy = false
@@ -66,7 +68,7 @@ import Combine
         do { try save(views,to:viewsURL) } catch { self.error = error.localizedDescription }
     }
     private var runner: ModsCLI? { cliURL.map { ModsCLI(executable:$0, environment:commandEnvironment, timeout:commandTimeout) } }
-    var canMutate: Bool { cliURL != nil && ModsCLI.supportsMods(version) && stateKnown && !busy }
+    var canMutate: Bool { cliURL != nil && ModsCLI.supportsMods(version) && stateKnown && !busy && !checkingUpdates }
 
     func start() async {
         guard !started else { return }; started = true
@@ -85,11 +87,61 @@ import Combine
         let repos = try await command(["plugin","marketplace","list","--json"])
         guard repos.code == 0 else { throw ModsError.invalid(repos.output) }
         let decodedRepos = try JSONDecoder().decode([ModMarketplace].self, from:Data(repos.output.utf8))
+        let previous = Dictionary(installed.map { ($0.id, $0.version) }, uniquingKeysWith: { a, _ in a })
+        let unchanged = Set(decoded.filter { previous[$0.id] == $0.version }.map(\.id))
+        updateResults = updateResults.filter { unchanged.contains($0.key) }
         installed = decoded; marketplaces = decodedRepos; stateKnown = true
     }
 
+    var pendingUpdates: [InstalledMod] {
+        installed.filter { item in
+            guard case .newer = updateResults[item.id] else { return false }
+            return !queue.contains { $0.pluginID == item.pluginID }
+        }
+    }
+
+    func enqueueAllUpdates() {
+        for item in pendingUpdates { enqueue(.update, item.pluginID) }
+    }
+
+    func checkUpdates(only id: String? = nil) async {
+        guard canMutate else { return }
+        checkingUpdates = true
+        defer { checkingUpdates = false }
+        error = ""
+        do { try await snapshot() }
+        catch {
+            updateResults = [:]
+            stateKnown = false
+            self.error = error.localizedDescription
+            return
+        }
+        let checker = ModUpdateCheck(fetch: fetchData)
+        let targets = installed.filter {
+            $0.isUser && ModOperation.supportsLifecycle($0.pluginID) && (id == nil || id == $0.id)
+        }
+        var results = id == nil ? [:] : updateResults
+        await withTaskGroup(of: (String, ModUpdate).self) { group in
+            for item in targets {
+                let market = marketplaces.first { item.pluginID.hasSuffix("@" + $0.name) }
+                group.addTask {
+                    guard let market else { return (item.id, .unknown) }
+                    return (item.id, await checker.check(item, market: market))
+                }
+            }
+            for await (key, result) in group { results[key] = result }
+        }
+        updateResults = results
+        queue.removeAll { operation in
+            guard operation.kind == .update,
+                  let item = targets.first(where: { $0.pluginID == operation.pluginID }) else { return false }
+            if case .newer = results[item.id] { return false }
+            return true
+        }
+    }
+
     func refresh() async {
-        guard !busy else { return }
+        guard !busy && !checkingUpdates else { return }
         busy = true; error = ""; defer { busy = false }
         cliURL = selectedExecutable ?? ModsCLI.discover()
         do {
@@ -167,7 +219,7 @@ import Combine
     }
 
     nonisolated private static func fetchRemote(_ url: URL) async throws -> Data {
-        var req = URLRequest(url:url); req.timeoutInterval = 20
+        var req = URLRequest(url:url, cachePolicy: .reloadIgnoringLocalCacheData); req.timeoutInterval = 20
         req.setValue("ClaudeFonts",forHTTPHeaderField:"User-Agent")
         if url.host == "api.github.com" { req.setValue("application/vnd.github+json",forHTTPHeaderField:"Accept") }
         let (data, response) = try await URLSession.shared.data(for:req)
@@ -220,13 +272,17 @@ import Combine
         catch { self.error = error.localizedDescription }
     }
 
-    private func verify(_ operation: ModOperation) -> Bool {
+    private func verify(_ operation: ModOperation, previousVersion: String?, expectedUpdate: ModUpdate?) -> Bool {
         let item = installed.first { $0.pluginID == operation.pluginID && $0.isUser }
         switch operation.kind {
         case .uninstall: return item == nil
         case .disable: return item?.enabled == false
         case .enable: return item?.enabled == true
-        case .install, .update: return item != nil
+        case .install: return item != nil
+        case .update:
+            guard let item, let previousVersion else { return false }
+            if case .newer(let expected) = expectedUpdate { return item.version == expected }
+            return item.version != previousVersion
         }
     }
 
@@ -258,13 +314,15 @@ import Combine
                     log += "\nRefresh marketplace\n" + result.output
                     guard result.code == 0 else { throw ModsError.invalid(result.output) }
                 }
+                let previous = installed.first { $0.isUser && $0.pluginID == operation.pluginID }
+                let expected = previous.flatMap { updateResults[$0.id] }
                 let result = try await command(operation.arguments())
                 log += "\n\(operation.kind.rawValue) \(operation.pluginID)\n" + result.output
                 if result.code == 0 { needsReload = true }
                 do { try await snapshot() }
                 catch { stateKnown = false; throw error }
                 guard result.code == 0 else { throw ModsError.invalid(result.output) }
-                guard verify(operation) else { throw ModsError.invalid("The installed state did not confirm the operation. Refresh before retrying.") }
+                guard verify(operation, previousVersion: previous?.version, expectedUpdate: expected) else { throw ModsError.invalid("The installed state did not confirm the operation. Refresh before retrying.") }
                 queue.removeFirst()
             }
             return true
