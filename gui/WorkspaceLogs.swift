@@ -81,7 +81,7 @@ extension WorkspaceView {
 
     var logs: some View {
         VStack(alignment: .leading, spacing: 22) {
-            HStack(spacing: 12) {
+            HStack(spacing: 16) {
                 metric(l("签名", "Signature"), value: !model.current.loaded || model.current.missing ? "—"
                        : model.current.signOK.map { $0 ? l("通过", "Valid") : l("失败", "Failed") } ?? l("未检查", "Not checked"))
                 metric(l("完整性", "Integrity"), value: !model.current.loaded || model.current.missing ? "—"

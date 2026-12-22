@@ -12,7 +12,7 @@ struct ModsView: View {
     @State private var query = ModsQuery()
     @State private var visibleLimit = 40
     @State private var detail: ModListing?
-    private let accent = Color(hex:0xA75E46)
+    private let accent = WorkspaceDesign.accent
 
     var body: some View {
         VStack(alignment:.leading, spacing:20) {

@@ -7,7 +7,7 @@ extension WorkspaceView {
     // MARK: Fonts
 
     var fonts: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: 16) {
             typeSpecimen
             readingPreview
             typographyPanel
@@ -67,32 +67,34 @@ extension WorkspaceView {
     }
 
     var typeSpecimen: some View {
-        HStack(alignment: .top, spacing: 14) {
-            VStack(alignment: .leading, spacing: 20) {
-                Text(l("中文预览", "Chinese preview"))
-                    .font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
-                Text(t("font.preview.cjk"))
-                    .font(.custom(model.replacesCJK ? model.fontFamily : "PingFang SC",
-                                  size: 32 * (model.replacesCJK ? model.fontScale : 100) / 100))
-                    .foregroundStyle(ink).lineLimit(2).minimumScaleFactor(0.65)
-                Text(model.replacesCJK ? model.fontFamily : l("默认字体", "Default font"))
-                    .font(.system(size: 11)).foregroundStyle(.secondary)
-            }
-            .padding(26).frame(maxWidth: .infinity, alignment: .leading).frame(height: 194)
-            .floatingCard(22)
-            VStack(alignment: .leading, spacing: 18) {
-                Text(l("英文预览", "English preview"))
-                    .font(.system(size: 11, weight: .semibold)).foregroundStyle(accent)
-                Text("Aa Bb Cc\n0123456789")
-                    .font(.custom(model.replacesLatin ? model.fontLatin : "Helvetica Neue",
-                                  size: 23 * (model.replacesLatin ? model.fontScaleLatin : 100) / 100))
-                    .foregroundStyle(ink).lineLimit(2).minimumScaleFactor(0.6)
-            }
-            .padding(26).frame(width: 240, alignment: .leading).frame(height: 194)
-            .background(accent.opacity(0.09), in: RoundedRectangle(cornerRadius: 22))
-            .floatingCard()
+        HStack(spacing: 16) {
+            specimen(title: l("中文预览", "Chinese preview"),
+                     family: model.replacesCJK ? model.fontFamily : "PingFang SC",
+                     sample: t("font.preview.cjk"),
+                     size: 32 * (model.replacesCJK ? model.fontScale : 100) / 100)
+            specimen(title: l("英文预览", "English preview"),
+                     family: model.replacesLatin ? model.fontLatin : "Helvetica Neue",
+                     sample: "Aa Bb Cc\n0123456789",
+                     size: 23 * (model.replacesLatin ? model.fontScaleLatin : 100) / 100,
+                     highlighted: true)
+                .frame(width: 260)
         }
         .animation(motion, value: model.fontScale)
         .animation(motion, value: model.fontScaleLatin)
+    }
+
+    private func specimen(title: String, family: String, sample: String,
+                          size: Double, highlighted: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(accent)
+            Text(sample).font(.custom(family, size: size))
+                .foregroundStyle(ink).lineLimit(2).minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            Text(family).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+        }
+        .padding(22)
+        .frame(height: 170)
+        .background(accent.opacity(highlighted ? 0.07 : 0), in: RoundedRectangle(cornerRadius: 22))
+        .floatingCard()
     }
 }

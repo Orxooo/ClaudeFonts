@@ -29,7 +29,7 @@ extension WorkspaceView {
             }
             VStack(alignment: .leading, spacing: 14) {
                 sectionTitle(l("推荐起点", "Starting points"), symbol: "sparkles")
-                HStack(spacing: 12) {
+                HStack(spacing: 16) {
                     ForEach(Array(model.recommendedThemes.enumerated()), id: \.element.id) { index, theme in
                         let selected = theme.settings == model.settingsSnapshot
                         Button { withAnimation(motion) { model.selectTheme(theme) } } label: {

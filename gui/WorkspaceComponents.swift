@@ -4,10 +4,10 @@ import SwiftUI
 import AppKit
 
 enum WorkspaceDesign {
-    static let accent = Color(hex: 0xA75E46)
-    static func ink(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0xEEEAE4 : 0x292A2C) }
-    static func canvas(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0x222222 : 0xF5F3EF) }
-    static func surface(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0x2D2D2D : 0xFFFEFC) }
+    static let accent = Color(hex: 0x7145CC)
+    static func ink(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0xF2F2F6 : 0x24242C) }
+    static func canvas(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0x1B1B21 : 0xF1F2F6) }
+    static func surface(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0x2D2D36 : 0xFFFFFF) }
     static let radius: CGFloat = 18
 }
 
@@ -15,10 +15,10 @@ extension View {
     func floatingCard(_ radius: CGFloat = 22) -> some View {
         background {
             let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-            shape.fill(.background.opacity(0.68))
+            shape.fill(Color(nsColor: .textBackgroundColor).opacity(0.88))
                 .background(.thinMaterial, in: shape)
                 .overlay(shape.strokeBorder(.primary.opacity(0.065)))
-                .shadow(color: .black.opacity(0.065), radius: 8, y: 4)
+                .shadow(color: Color(hex: 0x252040).opacity(0.07), radius: 7, y: 3)
         }
     }
 
@@ -73,7 +73,7 @@ final class WorkspaceScaleCell: NSSliderCell {
         NSBezierPath(roundedRect: track, xRadius: 1.5, yRadius: 1.5).fill()
         let progress = CGFloat((doubleValue - minValue) / (maxValue - minValue))
         let fill = NSRect(x: track.minX, y: track.minY, width: track.width * progress, height: track.height)
-        NSColor(calibratedRed: 0.655, green: 0.369, blue: 0.275, alpha: 1).setFill()
+        NSColor(WorkspaceDesign.accent).withAlphaComponent(1).setFill()
         NSBezierPath(roundedRect: fill, xRadius: 1.5, yRadius: 1.5).fill()
     }
 
@@ -81,9 +81,9 @@ final class WorkspaceScaleCell: NSSliderCell {
         let thumb = NSRect(x: knobRect.midX - 7, y: knobRect.midY - 10, width: 14, height: 20)
         let path = NSBezierPath(roundedRect: thumb, xRadius: 5, yRadius: 5)
         NSColor.controlBackgroundColor.setFill(); path.fill()
-        NSColor(calibratedRed: 0.655, green: 0.369, blue: 0.275, alpha: 0.8).setStroke()
+        NSColor(WorkspaceDesign.accent).withAlphaComponent(0.8).setStroke()
         path.lineWidth = 1.5; path.stroke()
-        NSColor(calibratedRed: 0.655, green: 0.369, blue: 0.275, alpha: 0.65).setFill()
+        NSColor(WorkspaceDesign.accent).withAlphaComponent(0.65).setFill()
         NSBezierPath(roundedRect: NSRect(x: thumb.midX - 1, y: thumb.midY - 4, width: 2, height: 8),
                      xRadius: 0.5, yRadius: 0.5).fill()
     }
@@ -300,7 +300,7 @@ extension WorkspaceView {
 
     func panel<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 0) { content() }
-            .padding(.horizontal, 21)
+            .padding(.horizontal, 22)
             .floatingCard()
     }
 
@@ -314,7 +314,7 @@ extension WorkspaceView {
             Spacer(minLength: 20)
             control()
         }
-        .padding(.vertical, 15)
+        .padding(.vertical, 11)
     }
 
     func sizeRow(_ title: String, _ value: Binding<Double>) -> some View {
@@ -322,7 +322,7 @@ extension WorkspaceView {
             WorkspaceScaleSlider(value: value).frame(width: 170, height: 28).accessibilityLabel(title)
             Text("\(Int(value.wrappedValue))%")
                 .font(.system(size: 12, design: .monospaced))
-                .monospacedDigit().frame(width: 44, alignment: .trailing)
+                .monospacedDigit().frame(width: 70, alignment: .trailing)
             Button { value.wrappedValue = 100 } label: { Image(systemName: "arrow.counterclockwise") }
                 .buttonStyle(.plain).focusEffectDisabled().disabled(value.wrappedValue == 100)
                 .help(t("font.reset")).accessibilityLabel(l("恢复 100%", "Reset to 100%"))
@@ -351,7 +351,7 @@ extension WorkspaceView {
             Text(title).font(.system(size: 11)).foregroundStyle(.secondary)
             Text(value).font(.system(size: 21, weight: .semibold, design: .rounded)).foregroundStyle(ink)
         }
-        .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+        .padding(22).frame(maxWidth: .infinity, alignment: .leading)
         .floatingCard()
     }
 

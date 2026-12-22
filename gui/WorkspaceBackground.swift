@@ -29,7 +29,7 @@ extension WorkspaceView {
                 Text(l("仅在浅色模式生效", "Light mode only"))
                     .font(.system(size: 11)).foregroundStyle(.secondary)
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 2), spacing: 16) {
                 backgroundChoice("", t("look.bg.off"), fallback: 0xF7F5F2)
                 backgroundChoice("#F0EEE6", t("look.bg.classic"), fallback: 0xF0EEE6)
                 backgroundChoice("#F7F4EC", t("look.bg.light"), fallback: 0xF7F4EC)
@@ -202,7 +202,7 @@ extension WorkspaceView {
             .frame(maxWidth: width == 0 ? .infinity : width, alignment: .leading)
             .textSelection(.enabled)
         }
-        .padding(26).frame(maxWidth: .infinity, alignment: .leading)
+        .padding(22).frame(maxWidth: .infinity, alignment: .leading)
         .floatingCard(22)
         .animation(motion, value: model.settingsSnapshot)
     }

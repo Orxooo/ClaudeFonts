@@ -109,7 +109,7 @@ extension WorkspaceView {
                     previewContent(region, font: font, size: size)
                         .padding(16).frame(maxWidth: .infinity, minHeight: 118, alignment: .topLeading)
                 }
-                .scrollIndicators(.hidden)
+                .scrollIndicators(.never)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(themeColor(StyleSchema.palette(model.appearance)?["code"] ?? "#252525"), in: RoundedRectangle(cornerRadius: 18))
@@ -127,9 +127,8 @@ extension WorkspaceView {
             .foregroundStyle(accent).padding(16).frame(width: 124, height: 104)
             .background(accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 20))
         }
-        .padding(24)
+        .padding(22)
         .floatingCard(22)
-        .shadow(color: .black.opacity(colorScheme == .dark ? 0.1 : 0.035), radius: 12, y: 4)
         .animation(motion, value: selectedCodeRegion)
         .animation(motion, value: setting.scale)
         .animation(motion, value: appearanceNumber("code_line_height").wrappedValue)

@@ -29,11 +29,11 @@ extension WorkspaceView {
                     Button(t("appmgmt.recheck")) {
                         model.doctor { permissionGranted = $0 }
                     }
-                    .buttonStyle(.link)
+                    .buttonStyle(.plain).foregroundStyle(accent)
                     .disabled(model.busy)
                 } else if permissionGranted == false {
                     Button(l("查看日志", "View log")) { tab = .logs }
-                        .buttonStyle(.link)
+                        .buttonStyle(.plain).foregroundStyle(accent)
                 }
             }
             Spacer(minLength: 12)
@@ -93,7 +93,7 @@ extension WorkspaceView {
             overviewHero
             VStack(alignment: .leading, spacing: 13) {
                 sectionTitle(l("选择目标", "Choose an app"), symbol: "macwindow")
-                HStack(spacing: 12) {
+                HStack(spacing: 16) {
                     targetButton(.production)
                     targetButton(.testCopy)
                 }
@@ -118,7 +118,7 @@ extension WorkspaceView {
                     Spacer()
                     Button(t("target.choose")) { chooseCustomApp() }
                 }
-                .buttonStyle(.link)
+                .buttonStyle(.plain).foregroundStyle(accent)
                 .font(.system(size: 12))
                 .disabled(model.busy)
                 if !model.customAppPath.isEmpty {
@@ -127,12 +127,12 @@ extension WorkspaceView {
                         if model.target == .custom { model.target = .production }
                         model.customAppPath = ""
                     }
-                    .buttonStyle(.link)
+                    .buttonStyle(.plain).foregroundStyle(accent)
                     .font(.system(size: 12))
                 }
             }
             if !model.appMgmtDenied { permissionCard }
-            HStack(spacing: 15) {
+            HStack(spacing: 16) {
                 launchCard(.fonts, number: "01", headline: l("设置字体", "Type"),
                            detail: l("中英文字体和字号", "Fonts and scale"))
                 launchCard(.code, number: "02", headline: l("整理代码", "Code"),
@@ -163,7 +163,7 @@ extension WorkspaceView {
             }
             Spacer()
         }
-        .padding(27)
+        .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(alignment: .trailing) {
             Text("Aa").font(.system(size: 92, weight: .medium, design: .serif))

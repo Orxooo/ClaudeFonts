@@ -82,9 +82,16 @@ struct WorkspaceView: View {
     @State private var compact = false
     @State private var hoveredTab: WorkspaceTab?
 
+    private enum Layout {
+        static let gap: CGFloat = 16
+        static let sidebarInset: CGFloat = 10
+        static let windowControls: CGFloat = 34
+        static let barHeight: CGFloat = 70
+    }
+
     private var sidebar: some View {
         VStack(spacing: 5) {
-            HStack(spacing: 8) {
+            HStack(spacing: 4) {
                 Image(nsImage: NSApplication.shared.applicationIconImage)
                     .resizable().frame(width: 36, height: 36)
                 if !compact {
@@ -92,7 +99,9 @@ struct WorkspaceView: View {
                         .fixedSize()
                 }
             }
-            .padding(.vertical, 14)
+            .padding(.leading, compact ? 0 : 6)
+            .frame(maxWidth: .infinity, alignment: compact ? .center : .leading)
+            .frame(height: Layout.barHeight)
             ForEach(WorkspaceTab.allCases) { item in
                 if item == .mods { Divider().padding(9) }
                 Button { tab = item } label: {
@@ -127,9 +136,9 @@ struct WorkspaceView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             .buttonStyle(.plain)
-            .padding(.bottom, 10)
+            .frame(height: Layout.barHeight)
         }
-        .padding(10)
+        .padding(.horizontal, Layout.sidebarInset)
         .frame(width: compact ? 82 : 196)
         .floatingBar()
         .animation(motion, value: tab)
@@ -172,7 +181,7 @@ struct WorkspaceView: View {
 
     private var detail: some View {
         GeometryReader { geometry in
-            let width = min(960, geometry.size.width - 40)
+            let width = geometry.size.width - 2 * Layout.gap
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     switch tab {
@@ -187,7 +196,7 @@ struct WorkspaceView: View {
                 }
                 .buttonStyle(WorkspaceActionStyle())
                 .frame(width: width, alignment: .leading)
-                .padding(.vertical, 18)
+                .padding(.vertical, Layout.gap)
                 .frame(maxWidth: .infinity)
             }
             .id(tab)
@@ -199,12 +208,12 @@ struct WorkspaceView: View {
                     LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 16)
                 }
             }
-            .padding(.vertical, 86)
+            .padding(.vertical, Layout.barHeight)
             .overlay(alignment: .top) {
-                heading.frame(width: width).floatingBar().padding(.top, 14)
+                heading.frame(width: width).floatingBar()
             }
             .overlay(alignment: .bottom) {
-                applyBar.frame(width: width).floatingBar().padding(.bottom, 14)
+                applyBar.frame(width: width, height: Layout.barHeight).floatingBar()
             }
         }
     }
@@ -217,27 +226,30 @@ struct WorkspaceView: View {
                     Button {
                         withAnimation(motion) { compact.toggle() }
                     } label: {
-                        Image(systemName: "sidebar.left").frame(width: 32, height: 30)
+                        Image(systemName: "sidebar.left").foregroundStyle(accent).frame(width: 32, height: 30)
                     }
                     .buttonStyle(.plain)
                     .help(l("切换侧边栏", "Toggle sidebar"))
                     .keyboardShortcut("s", modifiers: [.command, .control])
                 }
-                .padding(.trailing, compact ? 0 : 6)
+                .padding(.trailing, compact ? 0 : 8)
                 .offset(x: compact ? 19 : 0)
-                .frame(height: 38)
+                .frame(height: Layout.windowControls)
                 sidebar
             }
             .frame(width: compact ? 82 : 196)
-            .padding(.bottom, 14).padding(.leading, 14)
-            detail
+            .padding(.leading, Layout.gap)
+            detail.padding(.top, Layout.windowControls)
         }
+        .padding(.bottom, Layout.gap)
+        .frame(maxWidth: 1360)
+        .frame(maxWidth: .infinity)
         .background {
             ZStack {
                 quiet
-                RadialGradient(colors: [Color(hex: 0xDE926A).opacity(0.26), .clear],
+                RadialGradient(colors: [accent.opacity(0.055), .clear],
                                center: .bottomLeading, startRadius: 0, endRadius: 700)
-                RadialGradient(colors: [Color(hex: 0xAAA3D3).opacity(0.25), .clear],
+                RadialGradient(colors: [accent.opacity(0.09), .clear],
                                center: .topTrailing, startRadius: 0, endRadius: 680)
             }
         }
@@ -311,8 +323,8 @@ struct WorkspaceView: View {
             }
             actions
         }
-        .padding(.horizontal, 20)
-        .frame(height: 72)
+        .padding(.horizontal, 22)
+        .frame(height: Layout.barHeight)
     }
 
     var subtitle: String {
@@ -373,8 +385,7 @@ struct WorkspaceView: View {
                     ["{target}": model.target.label]))
             .disabled(model.busy || mods.busy || applyingSelection || !styleEligible)
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 14)
+        .padding(.horizontal, 22)
         .animation(motion, value: model.hasUnapplied)
     }
 
@@ -396,7 +407,7 @@ struct WorkspaceView: View {
                     (!mods.queue.isEmpty && !mods.canMutate) ||
                     (includeStyleChanges && !styleEligible))
         }
-        .padding(18)
+        .padding(.horizontal, 22)
     }
 
     // MARK: Actions and sheets
