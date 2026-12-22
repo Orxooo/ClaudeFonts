@@ -10,6 +10,6 @@ struct ModsFilterControl: View {
     var body: some View {
         WorkspaceDropdown(title: label, selection: $selection,
                           options: options.map { WorkspaceOption(value: $0.id, title: $0.title) })
-            .accessibilityIdentifier("CCSkin.Mods." + label)
+            .accessibilityIdentifier("ClaudeFonts.Mods." + label)
     }
 }

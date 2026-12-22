@@ -7,7 +7,7 @@ import Foundation
         func check(_ name: String, _ value: Bool) {
             guard value else { fatalError(name) }; count += 1; print("PASS: " + name)
         }
-        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("CcSkin-discovery-"+UUID().uuidString)
+        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("ClaudeFonts-discovery-"+UUID().uuidString)
         defer { try? FileManager.default.removeItem(at:temp) }
         let fetch: @Sendable (URL) async throws -> Data = { url in
             if url.host == "api.github.com" { return Data(#"{"stargazers_count":17,"pushed_at":"2026-10-24T12:00:00Z"}"#.utf8) }

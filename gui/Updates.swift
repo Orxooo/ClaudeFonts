@@ -5,8 +5,8 @@ import Foundation
 
 enum Updater {
     static let version = ReleaseInfo.version
-    static let releases = URL(string: "https://github.com/Orxooo/CCSkin/releases")!
-    static let endpoint = URL(string: "https://api.github.com/repos/Orxooo/CCSkin/releases/latest")!
+    static let releases = URL(string: "https://github.com/Orxooo/ClaudeFonts/releases")!
+    static let endpoint = URL(string: "https://api.github.com/repos/Orxooo/ClaudeFonts/releases/latest")!
     static func isNewer(_ tag: String) -> Bool {
         let normalized = tag.hasPrefix("v") || tag.hasPrefix("V") ? String(tag.dropFirst()) : tag
         let parts = normalized.split(separator: ".").compactMap { Int($0) }
@@ -43,7 +43,7 @@ final class UpdateWatcher: ObservableObject {
                 guard error == nil, let response = response as? HTTPURLResponse, response.statusCode == 200,
                       let data, let release = try? JSONDecoder().decode(Release.self, from: data),
                       let page = URL(string: release.html_url), page.scheme == "https", page.host == "github.com",
-                      page.path.lowercased().hasPrefix("/orxooo/ccskin/releases/") else {
+                      page.path.lowercased().hasPrefix("/orxooo/claudefonts/releases/") else {
                     self.message = l("检查失败，请稍后重试。", "Could not check. Try again later."); return
                 }
                 UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "lastReleaseCheck")

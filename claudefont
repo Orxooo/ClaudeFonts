@@ -1,4 +1,5 @@
 #!/bin/sh
+# ClaudeFonts command-line entry point. Keep the original command name for existing scripts.
 # Copyright (C) 2026 Orxooo
 # SPDX-License-Identifier: GPL-3.0-only
 set -eu

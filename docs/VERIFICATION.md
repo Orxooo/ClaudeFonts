@@ -1,4 +1,24 @@
-# 验证记录
+# ClaudeFonts verification
+
+## 1.3.0 · 2026-12-22
+
+The Apple Silicon build passed the following local checks. The app extracted from the release ZIP matched the signed build and passed deep, strict signature verification. The bundled CLI reported version 1.3.0. The installed app opened in English and displayed the updated workspace.
+
+| Check | Result |
+| --- | ---: |
+| Engine fixtures | 92 passed |
+| Framework integrity | 12 passed |
+| Startup and rollback | 6 passed |
+| Themes | 14 passed |
+| Plugin operations, catalog and discovery | 25 + 21 + 22 passed |
+| Browser style fixtures | 35 passed |
+| CSS generation and renderer payload | Passed |
+
+On Claude 19.39161.7, the bundled CLI confirmed the existing applied state, matching settings, intact resources and a valid signature. This was a read-only check. The browser fixtures exercise sample content. They do not establish every font or layout in a signed-in session.
+
+本机已验证发行包解压、签名、启动和英文界面。使用内置 CLI 只读检查 Claude 19.39161.7，确认设置一致、完整性和签名校验通过。浏览器测试使用样本页面，实际会话中的字体与排版仍需按使用场景确认。
+
+# 历史验证记录
 
 ## 1.2.3 · 2026-12-10
 

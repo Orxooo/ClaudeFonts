@@ -1,41 +1,48 @@
-## Mods 入口（CC#Skin 1.1.0）
+# Claude Code plugins and Mods
 
-「Mods」页提供多来源搜索、已安装插件、GitHub 市场和待应用列表。内置快照含 156 项：ClaudeMods 56 项、Awesome Mods 70 项、Hamza's Mods 25 项、T-AI-Labs 5 项。元数据分别来自 [omarcevi/claudemods](https://github.com/omarcevi/claudemods)（CC0）、[whyashthakker/awesome-claude-code-mods](https://github.com/whyashthakker/awesome-claude-code-mods)、[hamzafer/claude-code-mods](https://github.com/hamzafer/claude-code-mods) 和 [T-AI-Labs/claude-code-mods](https://github.com/T-AI-Labs/claude-code-mods)（后三者 MIT）。来源间可能收录相同功能或同名 Mod，安装身份包含市场名。许可证随包保留，不分发第三方插件代码。
+[简体中文](#简体中文) · [User guide](USAGE.md#english)
 
-来源、分类、安装状态和搜索可叠加。排序支持仓库 Stars、仓库最近推送、名称、本机浏览次数。「更新目录」分别刷新各来源，失败来源保留原目录；「更新热度」从 GitHub 获取仓库指标，按仓库去重，每小时缓存，每次最多更新 40 个仓库。随包已有 28 个仓库的日期快照，未知指标显示暂无数据并排在已知值之后。Stars 和更新日期属于整个仓库；没有公开可靠的 Mod 下载量和全网浏览量，不能用仓库 Stars 或 GitHub Release 下载量代替。「查看详情」只增加本机该条目的浏览次数，不上传记录。
+Install [Claude Code CLI](https://code.claude.com/docs/en/setup) 2.1.287 or later. ClaudeFonts looks in `~/.local/bin`, Homebrew, `/usr/local/bin` and `PATH`. Set `CLAUDEFONT_CLAUDE_CLI` at launch for a custom installation.
 
-「仓库」页提供四个来源入口、自定义市场，以及 [aidojo](https://mods.aidojo.si/) 和 [Claude Mods](https://claude-mods.com/) 外部大目录。浏览和筛选不注册市场；应用选中的安装时才添加对应来源，并重新读取实际市场来源，遇到同名市场指向其他仓库时停止。
+## Find a plugin
 
-需要已安装 [Claude Code 官方 CLI](https://code.claude.com/docs/en/setup) **2.1.287 或更新版本**。应用会查找 `~/.local/bin/claude`、Homebrew、`/usr/local/bin` 和 PATH；自定义安装可通过启动环境变量 `CLAUDEFONT_CLAUDE_CLI` 指定。Mods 作用于当前用户的 Claude Code 配置，供终端和 Desktop 本地 Code 会话共用，与字体页选择的正式／测试 Claude 应用目标无关。Desktop 内置 Claude Code 版本和每个 Mod 的显示兼容性须在目标会话确认。
+**Discover** combines four marketplaces. The release includes metadata and [license notices](../gui/Resources/mods-sources-NOTICE.txt). The CLI downloads plugin code only when you install it.
 
-- 在「发现」选择安装，或在「已安装」选择启用、停用、更新或卸载，再点击底部「应用所选更改」。同一插件只保留最后一次选择；执行前可取消。
-- 「仓库」接受 `owner/repo` 或 GitHub HTTPS 仓库地址。点击「添加仓库」会立即通过官方 CLI 注册市场；点击「读取已添加市场的插件」可搜索其中的普通插件和 Mods。
-- 此版本只修改用户级安装，其他作用域为只读。卸载使用官方 `--keep-data` 保留插件数据；更新先刷新对应市场，再更新插件。
-- Mods 单独应用不修改或重签 Claude.app。勾选「同时应用样式」可随后执行现有字体备份、补丁和签名流程；修改正式 Claude 前沿用确认提示。
-- 操作按顺序执行并读取安装状态。中途失败会停止，保留已完成项及剩余队列；这不是跨插件和应用包的整体回滚。完成后请在目标 Code 会话运行 `/reload-plugins` 或重新打开会话，再确认实际效果。
+| Marketplace | Bundled entries | License |
+| --- | ---: | --- |
+| [ClaudeMods](https://github.com/omarcevi/claudemods) | 56 | CC0 1.0 |
+| [Awesome Mods](https://github.com/whyashthakker/awesome-claude-code-mods) | 70 | MIT |
+| [Hamza's Mods](https://github.com/hamzafer/claude-code-mods) | 25 | MIT |
+| [T-AI-Labs](https://github.com/T-AI-Labs/claude-code-mods) | 5 | MIT |
 
-第三方 Mods 会在本机执行代码，安装前可从条目打开源码。首次打开本页只读取 CLI 状态，不会自动注册市场或安装插件。
+Search by name, author or feature. Filter by source, category and installation status. The same plugin can appear in multiple marketplaces. Check the full `name@marketplace` and review the source before installing community code.
 
-Focused checks: `swiftc -parse-as-library gui/ModsCore.swift tests/check_mods.swift -o /tmp/ClaudeFonts-mods-check && /tmp/ClaudeFonts-mods-check`。隔离 CLI 检查还可传入 `MODS_TEST_CLI`、`MODS_TEST_CONFIG`；store 检查使用 `tests/check_mods_store.swift`，另需 `MODS_TEST_MARKET` 指向无 hooks 的本地测试市场。不要对日常配置运行测试变更。
+**Refresh catalog** keeps cached entries for sources that fail. **Refresh metrics** checks up to 40 repositories at a time and reuses results for one hour. Stars and push dates describe repositories. Detail views count opens on this Mac only.
 
+## Check for updates
 
-## Mods entry (CC#Skin 1.1.0)
+In **Installed**, choose **Check for updates** on a plugin or **Check all for updates** to check eligible user installations. ClaudeFonts reads registered marketplace manifests and plugin metadata from GitHub. It compares numeric versions and, for supported commit-based installs, checks the revision and commit history.
 
-The Mods page aggregates 156 marketplace entries from four sources: [ClaudeMods](https://github.com/omarcevi/claudemods) (56, CC0), [Awesome Mods](https://github.com/whyashthakker/awesome-claude-code-mods) (70, MIT), [Hamza's Mods](https://github.com/hamzafer/claude-code-mods) (25, MIT) and [T-AI-Labs](https://github.com/T-AI-Labs/claude-code-mods) (5, MIT). Licenses accompany the metadata. Third-party plugin code is not bundled. Similar Mods can appear in multiple marketplaces; installation identities include the marketplace name.
+- **Update** shows the newer version or revision. **Up to date** means the versions match.
+- **Version unknown** means the source, version or network response could not establish an upgrade. This can happen with local directories and custom sources.
+- **Update all** queues confirmed upgrades and keeps actions you already selected. Review the queue before choosing **Apply selected changes**.
 
-Combine source, category, installation status and search. Sort by repository Stars, repository push date, name or local detail opens. Refresh catalog updates each source independently and preserves failed sources. Refresh metrics deduplicates repository requests, caches them for one hour and updates at most 40 repositories per request. The app bundles dated metrics for 28 repositories. Unknown metrics remain unavailable and sort after known values. Stars and push dates belong to the entire repository. Public per-Mod download/global-view counts are unavailable; neither Stars nor release-asset downloads are a substitute. Detail-view counts stay on this Mac and are never uploaded.
+## Apply and verify
 
-Repositories includes the four source cards, custom markets and links to larger external directories. Browsing never registers a market. Applying an explicit selected install may add its source, with a fresh identity check to reject conflicting marketplace names.
+The CLI manages the current user's Claude Code configuration across terminal and local Desktop Code sessions. Changing the Claude target for fonts leaves this scope unchanged. Other installation scopes are read-only.
 
-Install the [official Claude Code CLI](https://code.claude.com/docs/en/setup) **2.1.287 or later** first. ClaudeFonts checks `~/.local/bin/claude`, Homebrew, `/usr/local/bin` and PATH; `CLAUDEFONT_CLAUDE_CLI` can specify a custom executable at launch. Mods use the current user's Claude Code configuration shared by the terminal and local Desktop Code sessions. They do not follow the main/test app target selected for typography. Verify the Desktop's bundled Claude Code version and each mod's rendering in the target session.
+**Repositories** accepts `owner/repo` or a GitHub HTTPS URL. Adding a repository registers it immediately. Browsing leaves the registry unchanged. Applying an install can register its source after checking the marketplace identity.
 
-- Queue install, enable, disable, update or uninstall, then choose Apply selected changes. The latest request replaces an earlier request for the same plugin; queued requests can be cancelled.
-- Repositories accepts `owner/repo` or a GitHub HTTPS repository URL. Add repository registers the marketplace immediately through the official CLI. Read plugins lists searchable plugins and Mods from configured marketplaces.
-- Only user-scope installations are editable. Other scopes are read-only. Uninstall uses `--keep-data`; updating first refreshes the corresponding marketplace.
-- Mods alone never patch or re-sign Claude.app. Also apply styles runs the existing backup, typography patch and signing flow afterwards, retaining the main-app confirmation.
-- Operations run sequentially with installed-state readback. A failure stops the queue and keeps completed changes and pending requests. This is not a transaction spanning plugins and the app bundle. Run `/reload-plugins` or reopen the target Code session and verify the result.
+Actions run in order. An update refreshes its marketplace first. Uninstall keeps plugin data. If an action fails, the queue stops and completed changes remain. Run `/reload-plugins` or reopen your Code session to check the result. **Also apply styles** runs the separate backup and signing process after the plugin changes.
 
-Community Mods run code on your machine; each discovery entry links to its source. Opening the page only reads state and does not add marketplaces or install plugins.
+## 简体中文
 
-Focused checks: compile `gui/ModsCore.swift` with `tests/check_mods.swift` using `swiftc -parse-as-library`. Optional isolated CLI checks use `MODS_TEST_CLI` and `MODS_TEST_CONFIG`. Compile `gui/ModsCore.swift`, `gui/ModsStore.swift` and `tests/check_mods_store.swift` for store checks, also setting `MODS_TEST_MARKET` to a harmless local fixture marketplace. Never run test mutations against everyday configuration.
+需要 Claude Code 官方 CLI 2.1.287 或更新版本。自定义安装位置可以通过 `CLAUDEFONT_CLAUDE_CLI` 指定。
 
+**发现**汇集上表中的四个市场。可以按名称、作者或功能搜索，再按来源、分类和安装状态筛选。不同市场可能提供同名插件，安装前请核对 `名称@市场` 并查看源码。刷新失败时会保留对应来源的缓存。仓库星标和推送日期反映整个仓库的状态，本机浏览次数只统计当前 Mac 打开详情的次数。
+
+**已安装**支持逐项检查和「检查全部更新」。ClaudeFonts 从 GitHub 读取市场与插件清单，比对版本号或可核验的提交记录。确认有新版时显示「更新」和目标版本，版本一致时显示「已是最新」。本地来源、无法比较的版本或请求失败时显示「版本未知」。
+
+**全部更新**将确认有新版的插件加入待处理列表，保留已经选定的其他操作。检查列表后点击「应用所选更改」。更新前会刷新对应市场，卸载时保留插件数据。遇到失败时队列停止，已完成的操作仍然生效。在 Code 会话中运行 `/reload-plugins` 或重新打开会话检查结果。
+
+**仓库**支持 `owner/repo` 和 GitHub HTTPS 地址。点击添加后立即注册市场，浏览目录不会注册。安装时可能需要注册对应来源。插件操作使用当前用户的 Claude Code 配置，终端与桌面版的本地 Code 会话共享这些设置。其他安装范围仅供查看。勾选「同时应用样式」后，插件操作完成才会备份并签名所选 Claude 应用。

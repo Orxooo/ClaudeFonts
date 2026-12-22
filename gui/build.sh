@@ -41,7 +41,7 @@ jobs=$(/usr/sbin/sysctl -n hw.ncpu)
 /usr/bin/xcrun swiftc -O -j "$jobs" -target arm64-apple-macos26.0 -module-cache-path "$cache/modules" "${shared_sources[@]}" "${cli_sources[@]}" -o "$app/Contents/Resources/claudefont"
 /usr/bin/xcrun swiftc -O -j "$jobs" -target arm64-apple-macos26.0 -parse-as-library -module-cache-path "$cache/modules" "${shared_sources[@]}" "${gui_sources[@]}" -o "$app/Contents/MacOS/ClaudeFonts"
 /usr/bin/xcrun swift -module-cache-path "$cache/modules" "$repo/gui/render-icon.swift" "$cache/claudefont.iconset"
-/usr/bin/iconutil -c icns "$cache/claudefont.iconset" -o "$app/Contents/Resources/ccskin.icns"
+/usr/bin/iconutil -c icns "$cache/claudefont.iconset" -o "$app/Contents/Resources/ClaudeFonts.icns"
 cp "$repo/gui/setup-test-copy.sh" "$repo/gui/remove-test-copy.sh" "$repo/LICENSE" "$repo/NOTICE" "$app/Contents/Resources/"
 cp "$repo/gui/Resources/mods-catalog.json" "$repo/gui/Resources/mods-statistics.json" "$repo/gui/Resources/mods-sources-NOTICE.txt" "$app/Contents/Resources/"
 cat > "$app/Contents/Info.plist" <<PLIST
@@ -55,7 +55,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>CFBundleShortVersionString</key><string>$version</string>
 <key>CFBundleVersion</key><string>$build</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleIconFile</key><string>ccskin</string>
+<key>CFBundleIconFile</key><string>ClaudeFonts</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSSystemAdministrationUsageDescription</key><string>ClaudeFonts needs access to back up, update and restore the Claude app you select.</string>

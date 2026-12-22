@@ -61,7 +61,7 @@ struct ModsView: View {
             HStack(alignment:.top) {
                 Image(systemName:"puzzlepiece.extension").font(.system(size:26)).foregroundStyle(accent)
                 VStack(alignment:.leading, spacing:5) {
-                    Text(l("你的 Claude 扩展入口", "Your Claude extensions"))
+                    Text(l("Claude Code 插件与 Mods", "Claude Code plugins and Mods"))
                         .font(.system(size:18, weight:.semibold))
                     Text(store.cliURL == nil ? l("未找到 Claude Code CLI", "Claude Code CLI not found") : store.version)
                         .font(.system(size:12)).foregroundStyle(.secondary)

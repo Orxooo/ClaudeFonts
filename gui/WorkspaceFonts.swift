@@ -15,7 +15,7 @@ extension WorkspaceView {
                 Text(l("需要一个起点？", "Need a starting point?"))
                     .font(.system(size: 12)).foregroundStyle(.secondary)
                 Button(l("使用经典主题", "Use Classic theme")) { chooseClassicPreset() }
-            .buttonStyle(WorkspaceActionStyle())
+                    .buttonStyle(WorkspaceActionStyle())
                 Spacer()
             }
             sectionTitle(l("替换范围", "Replacement scope"), symbol: "textformat")

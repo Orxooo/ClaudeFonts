@@ -356,12 +356,12 @@ struct WorkspaceView: View {
 
     var subtitle: String {
         switch tab {
-        case .overview: l("先选目标，再调整显示效果。", "Choose an app, then shape how it looks.")
-        case .fonts: l("正文、标题与界面字体，各自清楚可控。", "Tune text, titles and interface type.")
-        case .code: l("代码使用自己的字形与比例。", "Give code its own type and scale.")
-        case .background: l("浅色与深色，保持整套配色协调。", "Coordinate light and dark appearances.")
+        case .overview: l("选择要调整的 Claude 应用，查看当前状态。", "Choose a Claude app and check its status.")
+        case .fonts: l("预览中英文字体，调整字号、行距和阅读宽度。", "Preview fonts and adjust size, spacing and reading width.")
+        case .code: l("分别设置代码块、差异视图、编辑器和终端的字体。", "Set fonts for code blocks, diffs, the editor and the terminal.")
+        case .background: l("选择浅色背景，调整深色模式配色。", "Choose a light background and a dark color scheme.")
         case .themes: l("保存喜欢的组合，在不同工作场景间切换。", "Save your favorite styles and switch between workflows.")
-        case .mods: l("发现现成扩展，通过官方插件系统安装和管理。", "Discover community extensions and manage them through the official plugin system.")
+        case .mods: l("浏览社区扩展，通过 Claude Code 安装、检查更新和管理插件。", "Browse extensions and manage plugins with Claude Code.")
         case .logs: l("查看当前状态与本次运行记录。", "Review status and the current session.")
         }
     }
@@ -460,9 +460,12 @@ struct WorkspaceView: View {
     func beginApply() {
         if (tab != .mods || includeStyleChanges) && model.targetRunning { showQuitPrompt(); return }
         if (tab != .mods || includeStyleChanges) && model.target == .production {
-            prompt = Prompt(title: l("应用到正式 Claude？", "Apply to the main Claude?"),
-                            message: l("将先执行所选 Mods 更改，再备份 Claude、修改样式并重新签名。Mods 已完成的更改独立保留。重新签名后 Claude 自带的自动更新可能失效，更新 Claude 前请先还原。", "Selected Mods changes run first, followed by the Claude backup, style patch and signing. Completed Mods changes are kept independently. Signing can stop Claude's built-in updates; restore before updating Claude."),
-                            confirm: t("sheet.apply.go"), action: runSelectedChanges)
+            let selectedMods = tab == .mods && !mods.queue.isEmpty
+            let first = selectedMods ? l("先应用所选 Mods。即使样式应用失败，已完成的插件操作也会保留。", "Selected Mods run first. Completed plugin changes remain in place if styling fails. ") : ""
+            let warning = l("ClaudeFonts 将备份 Claude，写入样式并重新签名。重新签名可能影响自动更新，请在更新 Claude 前还原应用。",
+                            "ClaudeFonts will back up Claude, apply your styles and re-sign the app. This can prevent automatic updates. Restore Claude before updating it.")
+            prompt = Prompt(title: l("应用到正式 Claude？", "Apply to the main Claude app?"),
+                            message: first + warning, confirm: t("sheet.apply.go"), action: runSelectedChanges)
         }
         else { runSelectedChanges() }
     }
@@ -532,7 +535,7 @@ struct WorkspaceView: View {
                 ProgressView()
                 Text(t("sheet.applying.title")).font(.system(size: 18, weight: .semibold))
             }
-            Text(model.busyLabel).font(.system(size: 12)).foregroundStyle(.secondary)
+            Text(model.target.label).font(.system(size: 12)).foregroundStyle(.secondary)
             ScrollView {
                 Text(model.log.isEmpty ? "…" : model.log)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -611,8 +614,8 @@ struct WorkspaceView: View {
              l("在“字体”“代码”“背景”页面调整。预览仅供参考，修改需要点击底部“应用设置”才会写入所选应用。",
                "Use Fonts, Code, and Background. Previews are local; choose Apply changes at the bottom to update the selected app.")),
             (l("应用与还原", "Apply and restore"),
-             l("应用前会备份并确认正式版目标；进度见“日志”。Claude 更新后可再次点击“应用设置”。“更多操作”中可还原。",
-               "The app backs up before applying and confirms main-app changes. See Logs for progress, apply again after Claude updates, or restore from More actions."))
+             l("首次应用前会备份 Claude。更新 Claude 前，请在“更多操作”中选择“还原应用”。更新后重新检查兼容性，再应用设置。",
+               "ClaudeFonts backs up Claude before the first change. Before updating Claude, choose More actions → Restore app. After the update, check compatibility and reapply your settings."))
         ]
     }
 }

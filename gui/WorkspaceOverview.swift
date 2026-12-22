@@ -181,6 +181,7 @@ extension WorkspaceView {
         if s.state == "unavailable" { return l("状态无法读取", "Status unavailable") }
         if s.state == "previous" { return l("已接续旧版修改", "Previous changes connected") }
         if s.stale { return t("status.stale") }
+        if s.state == "changed" { return l("样式待应用", "Styles pending") }
         return t(s.patched ? "status.applied" : "status.none")
     }
 

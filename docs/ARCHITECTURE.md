@@ -9,7 +9,7 @@ macOS system tools. The project distributes neither Claude code nor font files.
 
 | Location | Responsibility |
 | --- | --- |
-| `gui/WorkspaceView.swift` | Workspace shell: navigation, toolbar, apply bar, alerts and sheets |
+| `gui/WorkspaceView.swift` | Navigation, floating bars and dialogs clipped to the window outline |
 | `gui/WorkspaceOverview.swift` … `gui/WorkspaceLogs.swift`, `gui/WorkspaceAbout.swift` | One file per workspace page and the About window |
 | `gui/WorkspaceComponents.swift` | Shared controls, design tokens and page presentation helpers |
 | `gui/ModsCore.swift`, `gui/ModsStore.swift`, `gui/ModsView.swift` | Official Claude Code plugin CLI, catalog and native Mods entry |
@@ -32,7 +32,7 @@ macOS system tools. The project distributes neither Claude code nor font files.
 1. Validate the application, resource structure and configuration.
 2. Keep a complete pristine backup (taken on the first apply) and prepare a staged replacement.
 3. Generate the renderer payload; update ASAR and recorded integrity.
-4. Re-sign the modified executable, retaining nested framework signatures.
+4. Re-sign the app. When the framework digest changes, sign the framework, its dependencies and Helpers with the same local identity.
 5. Start an isolated profile and require a persistent owned Electron renderer.
 6. Complete the transaction, or restore the complete preceding app on failure.
 
@@ -63,4 +63,6 @@ copy sign-in or conversations. Operations are local; release checks contact
 GitHub. The distributed app has no third-party package dependency. Browser
 regression tooling is used only during development.
 
-ClaudeFonts retains the claudefont bundle identifier and storage paths for in-place upgrades. Community catalog refreshes contact GitHub; installed Mods use the external official Claude Code CLI. Four source partitions have independent refresh/cache fallback. Repository metrics and local detail counts are distinct values; the native grid uses `ModsFilterControl.swift` to keep selection controls equal in width. No third-party plugin code is bundled.
+## Plugin discovery and updates
+
+The [Mods catalog](MODS.md) caches four sources independently. GitHub supplies marketplace manifests, plugin versions and repository metrics. Local detail views remain on the Mac. The update check shares requests for the same manifest, reports unknown versions separately and queues only confirmed upgrades. The official Claude Code CLI applies queued changes to user-scope plugins.

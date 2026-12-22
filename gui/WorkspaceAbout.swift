@@ -27,9 +27,9 @@ struct WorkspaceAboutView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 13) {
-                aboutPillar("textformat", l("字体", "Type"))
-                aboutPillar("curlybraces", l("代码", "Code"))
-                aboutPillar("circle.lefthalf.filled", l("背景", "Background"))
+                aboutPillar("textformat", l("字体", "Fonts"))
+                aboutPillar("paintpalette", l("主题", "Themes"))
+                aboutPillar("puzzlepiece.extension", "Mods")
             }
 
             HStack {
@@ -43,6 +43,8 @@ struct WorkspaceAboutView: View {
             }
             Toggle(t("update.auto"), isOn: $autoCheck).toggleStyle(.checkbox)
             UpdateCheckButton()
+            Link(l("在 GitHub 查看发布记录", "Release notes on GitHub"), destination: Updater.releases)
+                .font(.callout)
             Text(t("about.footer"))
                 .font(.system(size: 11.5)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

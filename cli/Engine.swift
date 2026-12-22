@@ -469,7 +469,9 @@ final class FontEngine {
             output["signOK"] = (try run("/usr/bin/codesign",["--verify","--deep","--strict",target.url.path])).status == 0
             output["integrityOK"] = true
             let desiredHash = digest(try jsonData(StyleSchema.portable(cfg)))
-            let matches = own && state.preload.suffix(payload.count) == payload && installed?.styleHash == desiredHash && installed?.archiveHash == digest(state.archive.rawHeader)
+            let targetChanged = own && installed?.archiveHash != digest(state.archive.rawHeader)
+            output["targetChanged"] = targetChanged
+            let matches = own && !targetChanged && state.preload.suffix(payload.count) == payload && installed?.styleHash == desiredHash
             let terminal = !(cfg["code_font_terminal"] as? String ?? "").isEmpty || StyleSchema.number(cfg,"code_scale_terminal") != 100
             let external = try TerminalResource.externalResources(target.resources)
             let adaptedExternal = external.count == 1 && external[0].text.contains(TerminalResource.externalMarker)

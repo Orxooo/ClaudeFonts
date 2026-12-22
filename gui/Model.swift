@@ -81,6 +81,7 @@ private struct StatusResponse: Decodable {
     let permissionDenied: Bool
     // Present only when doctor actually reaches the write-access probe.
     let permissionGranted: Bool?
+    let targetChanged: Bool?
     let compatibility: CompatibilityStatus?
     let signOK: Bool?
     let integrityOK: Bool?
@@ -255,7 +256,7 @@ final class Model: ObservableObject {
                 let response = try JSONDecoder().decode(StatusResponse.self, from: result.output)
                 var state = TargetStatus()
                 state.loaded = true; state.missing = response.state == "missing"; state.patched = response.state == "applied" || response.state == "changed" || response.state == "previous"
-                state.stale = response.state == "changed" || response.state == "previous"; state.helperOK = true
+                state.stale = (response.state == "changed" && response.targetChanged != false) || response.state == "previous"; state.helperOK = true
                 state.canApply = response.canApply; state.settingsMatch = response.settingsMatch
                 state.state = response.state; state.reason = response.reason ?? ""
                 if response.state == "unsupported" {

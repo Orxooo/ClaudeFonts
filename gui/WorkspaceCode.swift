@@ -77,10 +77,21 @@ extension WorkspaceView {
                     Divider()
                     sizeRow(l("字号", "Size"), regionScale(region))
                 }
+                .disabled(region == .terminal && model.current.compatibility?.regions["terminal"] == "unsupported")
             }
-            Text(l("预览为示例内容，各区域的实际效果需在所选 Claude 中核验。终端设置仅在资源结构匹配时适配；无法识别会中止应用。",
-                   "These are sample previews. Verify each region in the selected Claude app. Terminal settings require a recognized resource structure; unsupported structures stop the apply operation."))
-                .font(.caption).foregroundStyle(.secondary)
+            if model.current.compatibility?.regions["terminal"] == "unsupported" {
+                HStack {
+                    Text(l("此版本的终端暂不支持自定义字体和字号。恢复终端默认设置后，其他区域仍可调整。",
+                           "This terminal version needs its default font and size. You can still customize the other regions."))
+                        .font(.caption).foregroundStyle(.secondary)
+                    Spacer()
+                    if !terminalUsesDefaults {
+                        Button(l("恢复终端默认设置", "Reset terminal settings")) {
+                            model.codeSettings[.terminal] = CodeRegionSetting()
+                        }
+                    }
+                }
+            }
         }
         .disabled(model.busy)
     }

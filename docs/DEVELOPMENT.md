@@ -1,6 +1,6 @@
 # 构建与 CLI / Build and CLI
 
-[简体中文 README](../README.md) · [English README](../README.en.md)
+[简体中文 README](README.zh-CN.md) · [English README](../README.md)
 
 ## 开发环境
 
@@ -12,8 +12,8 @@
 ## 构建客户端
 
 ```sh
-git clone https://github.com/Orxooo/CCSkin.git
-cd CCSkin
+git clone https://github.com/Orxooo/ClaudeFonts.git
+cd ClaudeFonts
 ./gui/build.sh
 ```
 
@@ -57,12 +57,12 @@ CLAUDEFONT_SWIFT_BIN="$HOME/Library/Caches/claudefont/cli/claudefont" ./claudefo
 聚焦检查（临时副本，不修改已安装的 Claude）：
 
 ```sh
-swiftc cli/Support.swift cli/FrameworkIntegrity.swift tests/check_framework_integrity.swift -o /tmp/ccskin-integrity-check
-/tmp/ccskin-integrity-check
+swiftc cli/Support.swift cli/FrameworkIntegrity.swift tests/check_framework_integrity.swift -o /tmp/claudefonts-integrity-check
+/tmp/claudefonts-integrity-check
 python3 tests/engine/check.py
 ```
 
-`ccskin-integrity-check /Applications/Claude.app` 可额外只读核验本机目标的摘要。
+`claudefonts-integrity-check /Applications/Claude.app` 可额外只读核验本机目标的摘要。
 
 ## 持续集成
 
@@ -70,7 +70,7 @@ python3 tests/engine/check.py
 
 ## 发布
 
-发行页上传 `CCSkin-macOS-arm64.zip`、源码 ZIP 和 `SHA256SUMS.txt`。安装包文件名不带版本号，README 的下载链接 `releases/latest/download/CCSkin-macOS-arm64.zip` 会始终指向最新版，所以发版时 README 和使用指南都无需修改。
+发行页上传 `ClaudeFonts-macOS-arm64.zip`、`ClaudeFonts-<version>-source.zip` 和 `SHA256SUMS.txt`。安装包文件名不带版本号，README 的下载链接 `releases/latest/download/ClaudeFonts-macOS-arm64.zip` 会始终指向最新版，所以发版时 README 和使用指南都无需修改。
 
 ## English
 
@@ -86,4 +86,4 @@ Terminal resources can reside in `ion-dist` or `ion-dist.asar`. For Electron bui
 
 Pushes to `main` and pull requests run GitHub Actions on `macos-26`: an ad-hoc signed client build plus the engine, framework integrity, theme, style generation and Mods checks. Run `tests/engine/startup.py` locally; its dyld-rejection fixture depends on host crash-handling timing. `CLAUDEFONT_TEST_CACHE` relocates the fixtures used by `check.py` and `startup.py`. Change the version and build number only in `shared/Version.swift`.
 
-Releases upload `CCSkin-macOS-arm64.zip`, a source ZIP and `SHA256SUMS.txt`. The app ZIP name carries no version, so the README link `releases/latest/download/CCSkin-macOS-arm64.zip` always points to the newest release and neither the README nor the user guide changes per release.
+Releases upload `ClaudeFonts-macOS-arm64.zip`, `ClaudeFonts-<version>-source.zip` and `SHA256SUMS.txt`. The app ZIP name carries no version, so the README link `releases/latest/download/ClaudeFonts-macOS-arm64.zip` always points to the newest release and neither the README nor the user guide changes per release.

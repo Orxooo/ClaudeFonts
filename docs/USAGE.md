@@ -1,13 +1,13 @@
 # 使用指南 / User guide
 
-[简体中文 README](../README.md) · [English README](../README.en.md) · [English guide](#english)
+[简体中文 README](README.zh-CN.md) · [English README](../README.md) · [English guide](#english)
 
 ## 安装与校验
 
-在[发行页](https://github.com/Orxooo/CCSkin/releases/latest)下载 macOS ZIP 与 `SHA256SUMS.txt`。将 ZIP 的 SHA-256 摘要与清单中的同名条目核对：
+在[发行页](https://github.com/Orxooo/ClaudeFonts/releases/latest)下载 macOS ZIP 与 `SHA256SUMS.txt`。将 ZIP 的 SHA-256 摘要与清单中的同名条目核对：
 
 ```sh
-shasum -a 256 CCSkin-macOS-arm64.zip
+shasum -a 256 ClaudeFonts-macOS-arm64.zip
 ```
 
 解压后，将应用移入「应用程序」文件夹。
@@ -40,11 +40,11 @@ shasum -a 256 CCSkin-macOS-arm64.zip
 
 ## 兼容性与更新
 
-已记录的实际运行验证涵盖 Claude 2.19675.0 的启动与宋体显示。其他 Claude 版本、全部代码区域、Cowork / 虚拟机及账号网络功能尚未逐项验证；未知终端资源会拒绝适配。具体范围见[验证记录](VERIFICATION.md)。
+请在「概览」查看当前 Claude 版本的兼容性。部分版本需要本机安装 Apple Development 或 Developer ID Application 证书。终端结构无法识别时，恢复终端默认设置后仍可调整其他区域。[查看验证范围](VERIFICATION.md)
 
 应用设置会重新签名 Claude，此后 Claude 自带的自动更新可能无法通过签名校验，部分通过网页打开 Claude 的链接也可能失效。需要更新 Claude 时，先退出 Claude 并在「更多操作」中选择「还原应用」，完成更新后重新检查兼容性，再应用已保存的设置。
 
-ClaudeFonts 发现新版本时会提示，更新需要手动下载替换。
+从 CC#Skin 升级时，先退出旧版，手动下载 ClaudeFonts。旧版可能无法识别更名后的发布地址。之后可在「关于 ClaudeFonts」检查更新并前往 GitHub 下载。
 
 ## 本机数据与问题反馈
 
@@ -54,18 +54,18 @@ ClaudeFonts 发现新版本时会提示，更新需要手动下载替换。
 
 应用改名保留原有 Bundle ID、CLI 命令与数据目录。正常替换应用会保留设置、主题与备份。
 
-操作在本机执行，更新检查、目录刷新与仓库热度刷新访问 GitHub。工具不会上传聊天记录、登录信息或 API 密钥。
+样式处理在本机完成。应用与插件更新检查、目录和仓库热度刷新会访问 GitHub。工具不会上传聊天记录、登录信息或 API 密钥。
 
-通过 [Issues](https://github.com/Orxooo/CCSkin/issues/new/choose) 提供系统、Claude、ClaudeFonts 版本与构建号、目标类型、复现步骤和日志。提交前请移除用户名、私人路径、聊天内容与登录资料。
+通过 [Issues](https://github.com/Orxooo/ClaudeFonts/issues/new/choose) 提供系统、Claude、ClaudeFonts 版本与构建号、目标类型、复现步骤和日志。提交前请移除用户名、私人路径、聊天内容与登录资料。
 
 ## English
 
 ### Installation and checksums
 
-Download the macOS ZIP and `SHA256SUMS.txt` from [Releases](https://github.com/Orxooo/CCSkin/releases/latest). Compare the ZIP's SHA-256 digest with the entry for the same filename:
+Download the macOS ZIP and `SHA256SUMS.txt` from [Releases](https://github.com/Orxooo/ClaudeFonts/releases/latest). Compare the ZIP's SHA-256 digest with the entry for the same filename:
 
 ```sh
-shasum -a 256 CCSkin-macOS-arm64.zip
+shasum -a 256 ClaudeFonts-macOS-arm64.zip
 ```
 
 Extract the ZIP and move the app to Applications.
@@ -98,11 +98,11 @@ For existing font modifications, choose **Continue previous changes** in **Overv
 
 ### Compatibility and updates
 
-Recorded runtime verification covers startup and Songti rendering on Claude 2.19675.0. Other Claude versions, all code regions, Cowork / virtual machines and account/network features have not been individually verified. Unrecognized terminal resources reject adaptation. See the [verification record](VERIFICATION.md) for the scope.
+Check compatibility in **Overview** for your installed Claude version. Builds with a native Electron integrity digest require an Apple Development or Developer ID Application certificate on this Mac. If the terminal layout is unsupported, reset its font and size to keep styling other regions. [See the verification record](VERIFICATION.md).
 
 Applying settings re-signs Claude. Its built-in updater may then reject new versions, and some web links that open Claude may stop working. To update Claude, quit it and choose **Restore app** in **More actions**; after the update, check compatibility before applying saved settings again.
 
-ClaudeFonts notifies you about new releases; updates install manually.
+When upgrading from CC#Skin, quit the old app and download ClaudeFonts manually. Earlier builds may reject release links after the repository rename. For later upgrades, use **About ClaudeFonts → Check for updates** and download the new ZIP from GitHub.
 
 ### Local data and issue reports
 
@@ -112,6 +112,6 @@ ClaudeFonts notifies you about new releases; updates install manually.
 
 The rename preserves the bundle ID, CLI command and data directories. A normal app replacement retains settings, themes and backups.
 
-Operations run locally; release checks, catalog refresh and repository metrics contact GitHub. The tool does not upload conversations, login data or API keys.
+Styling runs locally. Release checks, plugin version checks, catalog refreshes and repository metrics contact GitHub. The tool does not upload conversations, login data or API keys.
 
-Use [Issues](https://github.com/Orxooo/CCSkin/issues/new/choose) with system, Claude and ClaudeFonts versions/build numbers, target type, reproduction steps and logs. Remove usernames, private paths, conversation content and login data before submitting.
+Use [Issues](https://github.com/Orxooo/ClaudeFonts/issues/new/choose) with system, Claude and ClaudeFonts versions/build numbers, target type, reproduction steps and logs. Remove usernames, private paths, conversation content and login data before submitting.

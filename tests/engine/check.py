@@ -185,6 +185,8 @@ live:{componentName:"ShellTerminalChunk",fontFamily:y,fontSize:size()}}}
     check('external terminal install status agrees',ion_status()['settingsMatch'] and ion_status()['compatibility']['installedRegions']['terminal'])
     ion_run('install','-y');check('external scale does not compound on reapply',abs(ion_options()[0]['live']['fontSize']-15.4)<1e-6)
     ion_config.write_text(json.dumps({'font':'Songti SC','code_scale_terminal':125,'code_font_terminal':'Menlo'}))
+    pending = ion_status()
+    check('pending settings do not imply a changed Claude app',pending['state']=='changed' and pending['targetChanged'] is False)
     ion_run('install','-y');base,_=ion_options()
     check('external custom font retains vendor fallback',all('Menlo' in base[k]['fontFamily'] and 'Vendor Mono' in base[k]['fontFamily'] and base[k]['fontSize']==17.5 for k in ['live','placeholder']))
     ion_config.write_text(json.dumps({'font':'Songti SC'}));ion_run('install','-y')
