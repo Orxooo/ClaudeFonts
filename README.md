@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/header-dark.svg">
-  <img src="docs/assets/header-light.svg" alt="CC#Skin — Claude 的字体、配色与 Mods 工具" width="100%">
+  <img src="docs/assets/header-light.svg" alt="ClaudeFonts — Claude 的字体、配色与 Mods 工具" width="100%">
 </picture>
 
 <p align="center">调整 Claude 的字体与配色，管理 Claude Code 的 Mods。</p>
@@ -11,7 +11,7 @@
 </p>
 <p align="center"><sub>macOS 26+ · Apple Silicon</sub></p>
 
-<img src="docs/assets/fonts.png" alt="CC#Skin 字体与阅读排版设置" width="100%">
+<img src="docs/assets/fonts.png" alt="ClaudeFonts 字体与阅读排版设置" width="100%">
 
 ## 功能
 
@@ -27,7 +27,7 @@
 
 ## 安装
 
-1. 下载 ZIP，解压后将 `CC#Skin.app` 放入「应用程序」。
+1. 下载 ZIP，解压后将 `ClaudeFonts.app` 放入「应用程序」。
 2. 打开应用，在「概览」检测 App 管理权限。
 3. 选择目标 Claude，调整样式后，退出 Claude 再应用。
 

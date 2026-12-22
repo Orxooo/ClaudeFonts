@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-labelledby="title desc">
-  <title id="title">CC#Skin</title>
+  <title id="title">ClaudeFonts</title>
   <desc id="desc">Fonts, themes and Mods for Claude on macOS.</desc>
   <rect width="1280" height="300" rx="20" fill="#F5F4F0"/>
   <path d="M72 60H862" stroke="#D7DAD1"/>
-  <text x="70" y="181" fill="#292D2A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="126" font-weight="650" letter-spacing="-6">CC<tspan fill="#AC6245">#</tspan>Skin</text>
+  <text x="70" y="181" fill="#292D2A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="126" font-weight="650" letter-spacing="-6">Claude<tspan fill="#AC6245">Fonts</tspan></text>
   <text x="76" y="237" fill="#73796F" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="23" letter-spacing="2">Fonts · Themes · Mods</text>
   <g transform="translate(940 42)">
     <circle cx="130" cy="92" r="74" fill="#DBBF87" opacity="0.75"/>

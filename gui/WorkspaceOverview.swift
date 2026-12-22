@@ -49,9 +49,8 @@ extension WorkspaceView {
             }
         }
         .padding(18)
-        .background(model.appMgmtDenied ? Color.red.opacity(0.09) : surface,
-                    in: RoundedRectangle(cornerRadius: 28))
-        .overlay(RoundedRectangle(cornerRadius: 28).strokeBorder(ink.opacity(0.04)))
+        .background(Color.red.opacity(model.appMgmtDenied ? 0.09 : 0), in: RoundedRectangle(cornerRadius: 22))
+        .floatingCard()
     }
 
     func openAppManagementSettings() {
@@ -61,8 +60,8 @@ extension WorkspaceView {
     }
 
     var overview: some View {
-        VStack(alignment: .leading, spacing: 26) {
-            permissionCard
+        VStack(alignment: .leading, spacing: 18) {
+            if model.appMgmtDenied { permissionCard }
             if !model.current.canApply && !model.current.reason.isEmpty {
                 alertStrip("exclamationmark.triangle", l("当前目标无法应用", "Cannot apply to this target"), targetReason, color: accent)
                 if model.current.reason.hasPrefix("Existing foreign font patch:") {
@@ -92,7 +91,6 @@ extension WorkspaceView {
                 }
             }
             overviewHero
-            compatibilityPanel
             VStack(alignment: .leading, spacing: 13) {
                 sectionTitle(l("选择目标", "Choose an app"), symbol: "macwindow")
                 HStack(spacing: 12) {
@@ -101,10 +99,21 @@ extension WorkspaceView {
                 }
                 HStack(spacing: 16) {
                     Button(model.exists(.testCopy) ? t("target.rebuild") : t("target.create")) {
-                        showTestConfirm = true
+                        prompt = Prompt(title: t("sheet.create.title"), message: t("sheet.create.body"),
+                                        confirm: model.exists(.testCopy) ? t("target.rebuild") : t("target.create")) {
+                            model.rebuildTestCopy()
+                            tab = .logs
+                        }
                     }
                     if model.exists(.testCopy) {
-                        Button(t("target.delete"), role: .destructive) { showRemoveConfirm = true }
+                        Button(t("target.delete"), role: .destructive) {
+                            prompt = Prompt(title: t("sheet.delete.title"), message: t("sheet.delete.body"),
+                                            confirm: t("sheet.delete.ok"), destructive: true) {
+                                model.target = .production
+                                model.removeTestCopy()
+                                tab = .logs
+                            }
+                        }
                     }
                     Spacer()
                     Button(t("target.choose")) { chooseCustomApp() }
@@ -122,6 +131,7 @@ extension WorkspaceView {
                     .font(.system(size: 12))
                 }
             }
+            if !model.appMgmtDenied { permissionCard }
             HStack(spacing: 15) {
                 launchCard(.fonts, number: "01", headline: l("设置字体", "Type"),
                            detail: l("中英文字体和字号", "Fonts and scale"))
@@ -130,6 +140,7 @@ extension WorkspaceView {
                 launchCard(.background, number: "03", headline: l("选择配色", "Colors"),
                            detail: l("轻浅的阅读底色", "Reading surfaces"))
             }
+            compatibilityPanel
         }
     }
 
@@ -154,10 +165,12 @@ extension WorkspaceView {
         }
         .padding(27)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 32)
-                .fill(surface)
+        .background(alignment: .trailing) {
+            Text("Aa").font(.system(size: 92, weight: .medium, design: .serif))
+                .tracking(-6).foregroundStyle(accent.opacity(0.16)).padding(.trailing, 36)
+                .accessibilityHidden(true)
         }
+        .floatingCard()
     }
 
     var statusTitle: String {
@@ -193,8 +206,7 @@ extension WorkspaceView {
             .contentShape(RoundedRectangle(cornerRadius: 18))
         }
         .buttonStyle(.plain).focusEffectDisabled()
-        .background(selected ? accent.opacity(0.10) : surface,
-                    in: RoundedRectangle(cornerRadius: 18))
+        .background(accent.opacity(selected ? 0.10 : 0), in: RoundedRectangle(cornerRadius: 18)).floatingCard(18)
         .overlay {
             RoundedRectangle(cornerRadius: 18)
                 .strokeBorder(selected ? accent.opacity(0.45) : ink.opacity(0.08), lineWidth: 1)
@@ -216,7 +228,7 @@ extension WorkspaceView {
                 HStack { Spacer(); Image(systemName: "arrow.up.right").foregroundStyle(accent) }
             }
             .padding(20).frame(maxWidth: .infinity, minHeight: 136, alignment: .leading)
-            .background(surface, in: RoundedRectangle(cornerRadius: 28))
+            .floatingCard(22)
         }
         .buttonStyle(.plain).focusEffectDisabled()
     }

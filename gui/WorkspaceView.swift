@@ -48,16 +48,19 @@ struct WorkspaceView: View {
     @ObservedObject var copy = Copy.shared
     @State var tab: WorkspaceTab = .overview
     @State var showHelp = false
-    @State var showApplyConfirm = false
-    @State var showNeedsQuit = false
-    @State var showRestoreConfirm = false
-    @State var showTestConfirm = false
-    @State var showRemoveConfirm = false
+    struct Prompt: Identifiable {
+        let id = UUID()
+        let title: String
+        let message: String
+        var confirm = t("sheet.ok")
+        var destructive = false
+        var action: (() -> Void)?
+    }
+    @State var prompt: Prompt?
+    @State private var confirmedAction: (() -> Void)?
     @State var showApplying = false
-    @State var showSuccess = false
     @State var showDetails = false
     @State var themeDraft: WorkspaceThemeDraft?
-    @State var deleteTheme: ThemeDocument?
     @State var previewDark = false
     @State var includeStyleChanges = false
     @State var applyingSelection = false
@@ -76,63 +79,102 @@ struct WorkspaceView: View {
     var motion: Animation? { reduceMotion ? nil : .smooth(duration: 0.26) }
     var lang: Lang { copy.effective }
 
-    var body: some View {
-        NavigationSplitView {
-            VStack(spacing: 6) {
-                ForEach(WorkspaceTab.allCases) { item in
-                    Button { withAnimation(motion) { tab = item } } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: item.symbol)
-                                .frame(width: 20, height: 20)
-                                .accessibilityHidden(true)
-                            Text(item.title(lang))
-                                .lineLimit(1)
-                        }
-                            .font(.system(size: 14, weight: tab == item ? .semibold : .medium))
-                            .foregroundStyle(tab == item ? accent : ink.opacity(0.75))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16).frame(height: 44)
-                            .background {
-                                if tab == item {
-                                    RoundedRectangle(cornerRadius: 14).fill(accent.opacity(0.11))
-                                        .matchedGeometryEffect(id: "selected-tab", in: navigationSelection)
-                                }
-                            }
-                            .contentShape(RoundedRectangle(cornerRadius: 14))
-                    }.buttonStyle(.plain).focusEffectDisabled()
-                        .accessibilityLabel(item.title(lang))
-                        .accessibilityAddTraits(tab == item ? .isSelected : [])
+    @State private var compact = false
+    @State private var hoveredTab: WorkspaceTab?
+
+    private var sidebar: some View {
+        VStack(spacing: 5) {
+            HStack(spacing: 8) {
+                Image(nsImage: NSApplication.shared.applicationIconImage)
+                    .resizable().frame(width: 36, height: 36)
+                if !compact {
+                    Text("ClaudeFonts").font(.system(size: 17, weight: .semibold, design: .rounded))
+                        .fixedSize()
                 }
-                Spacer()
             }
-            .padding(.horizontal, 10).padding(.top, 16)
-            .animation(motion, value: tab)
-            .navigationSplitViewColumnWidth(min: 180, ideal: 205)
-            .safeAreaInset(edge: .bottom) {
-                HStack(spacing: 9) {
-                    Image(nsImage: NSApplication.shared.applicationIconImage)
-                        .resizable().frame(width: 27, height: 27)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("CC#Skin").font(.system(size: 12, weight: .semibold))
-                        Text("V\(Updater.version)")
-                            .font(.system(size: 10)).foregroundStyle(.secondary)
+            .padding(.vertical, 14)
+            ForEach(WorkspaceTab.allCases) { item in
+                if item == .mods { Divider().padding(9) }
+                Button { tab = item } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: item.symbol).frame(width: 20)
+                        if !compact { Text(item.title(lang)).lineLimit(1) }
                     }
-                    Spacer()
+                    .font(.system(size: 14, weight: tab == item ? .semibold : .medium))
+                    .foregroundStyle(tab == item ? .white : ink.opacity(0.8))
+                    .padding(.horizontal, compact ? 0 : 14)
+                    .frame(maxWidth: .infinity, alignment: compact ? .center : .leading)
+                    .frame(height: 42)
+                    .background {
+                        if tab == item {
+                            RoundedRectangle(cornerRadius: 14).fill(accent.gradient)
+                                .matchedGeometryEffect(id: "selected-tab", in: navigationSelection)
+                        } else if hoveredTab == item {
+                            RoundedRectangle(cornerRadius: 14).fill(ink.opacity(0.06))
+                        }
+                    }
+                    .contentShape(RoundedRectangle(cornerRadius: 14))
                 }
-                .padding(14)
+                .buttonStyle(.plain)
+                .onHover { hovering in hoveredTab = hovering ? item : nil }
+                .help(item.title(lang))
+                .accessibilityLabel(item.title(lang))
+                .accessibilityAddTraits(tab == item ? .isSelected : [])
             }
-        } detail: {
-            GeometryReader { geometry in
-                // Both rails use the same parent width and leading edge. Reserve a stable
-                // scrollbar lane so AppKit's changing scroller style cannot shift either rail.
-                let lane = NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy)
-                let available = max(0, geometry.size.width - 72 - lane)
-                let railWidth = min(880, available)
-                let railLeading = 36 + max(0, (available - railWidth) / 2)
-            ZStack(alignment: .bottomLeading) {
+            Spacer(minLength: 0)
+            Button { openWindow(id: "about") } label: {
+                Label("v" + Updater.version, systemImage: "info.circle")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .padding(.bottom, 10)
+        }
+        .padding(10)
+        .frame(width: compact ? 82 : 196)
+        .floatingBar()
+        .animation(motion, value: tab)
+    }
+
+    private var actions: some View {
+        HStack(spacing: 12) {
+            WorkspaceDropdown<WorkspaceCommand?>(title: l("更多操作", "More actions"),
+                selection: Binding(get: { nil }, set: { command in
+                    switch command {
+                    case .doctor: model.doctor(); tab = .logs
+                    case .open: model.openTarget()
+                    case .restore:
+                        prompt = Prompt(title: t("sheet.restore.title"),
+                                        message: t("sheet.restore.body", ["{target}": model.target.label]),
+                                        confirm: t("action.restore"), destructive: true) {
+                            model.uninstall()
+                            tab = .logs
+                        }
+                    case .help: showHelp = true
+                    case .about: openWindow(id: "about")
+                    case nil: break
+                    }
+                }), options: [
+                    WorkspaceOption(value: .doctor, title: t("action.doctor")),
+                    WorkspaceOption(value: .open, title: t("action.open")),
+                    WorkspaceOption(value: .restore, title: t("action.restore"),
+                        enabled: !model.busy && model.exists(model.target), destructive: true),
+                    WorkspaceOption(value: .help, title: t("help.title")),
+                    WorkspaceOption(value: .about, title: t("about.title"))
+                ], symbol: "ellipsis").frame(width: 62).id("workspace-actions").accessibilityLabel(l("更多操作", "More actions"))
+
+            WorkspaceDropdown(title: l("界面语言", "Interface language"), selection: $copy.lang,
+                options: Lang.allCases.map { WorkspaceOption(value: $0, title: languageTitle($0)) },
+                symbol: "character.bubble").frame(width: 62).id("workspace-language").accessibilityLabel(l("界面语言", "Interface language"))
+        }
+        .frame(width: 136, height: 38)
+        .accessibilityElement(children: .contain)
+    }
+
+    private var detail: some View {
+        GeometryReader { geometry in
+            let width = min(960, geometry.size.width - 40)
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    heading
+                VStack(alignment: .leading, spacing: 20) {
                     switch tab {
                     case .overview: overview
                     case .fonts: fonts
@@ -144,59 +186,66 @@ struct WorkspaceView: View {
                     }
                 }
                 .buttonStyle(WorkspaceActionStyle())
-                .frame(width: railWidth, alignment: .leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, railLeading)
-                .padding(.top, 30)
-                .padding(.bottom, 132)
+                .frame(width: width, alignment: .leading)
+                .padding(.vertical, 18)
+                .frame(maxWidth: .infinity)
             }
             .id(tab)
-            .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 8)))
-            .background(quiet)
-                HStack(spacing: 0) {
-                    applyBar.frame(width: railWidth)
-                    Spacer(minLength: 0)
+            .contentShape(Rectangle())
+            .mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 16)
+                    Color.black
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 16)
                 }
-                .padding(.leading, railLeading)
-                .padding(.bottom, 16)
             }
-            .background(quiet)
-            .animation(motion, value: tab)
+            .padding(.vertical, 86)
+            .overlay(alignment: .top) {
+                heading.frame(width: width).floatingBar().padding(.top, 14)
+            }
+            .overlay(alignment: .bottom) {
+                applyBar.frame(width: width).floatingBar().padding(.bottom, 14)
             }
         }
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            VStack(spacing: 0) {
+                HStack {
+                    Spacer()
+                    Button {
+                        withAnimation(motion) { compact.toggle() }
+                    } label: {
+                        Image(systemName: "sidebar.left").frame(width: 32, height: 30)
+                    }
+                    .buttonStyle(.plain)
+                    .help(l("切换侧边栏", "Toggle sidebar"))
+                    .keyboardShortcut("s", modifiers: [.command, .control])
+                }
+                .padding(.trailing, compact ? 0 : 6)
+                .offset(x: compact ? 19 : 0)
+                .frame(height: 38)
+                sidebar
+            }
+            .frame(width: compact ? 82 : 196)
+            .padding(.bottom, 14).padding(.leading, 14)
+            detail
+        }
+        .background {
+            ZStack {
+                quiet
+                RadialGradient(colors: [Color(hex: 0xDE926A).opacity(0.26), .clear],
+                               center: .bottomLeading, startRadius: 0, endRadius: 700)
+                RadialGradient(colors: [Color(hex: 0xAAA3D3).opacity(0.25), .clear],
+                               center: .topTrailing, startRadius: 0, endRadius: 680)
+            }
+        }
+        .ignoresSafeArea(.container, edges: .top)
         .frame(minWidth: 1040, minHeight: 640)
         .tint(accent)
         .focusEffectDisabled()
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                HStack(spacing: 12) {
-                    WorkspaceDropdown<WorkspaceCommand?>(title: l("更多操作", "More actions"),
-                        selection: Binding(get: { nil }, set: { command in
-                            switch command {
-                            case .doctor: model.doctor(); tab = .logs
-                            case .open: model.openTarget()
-                            case .restore: showRestoreConfirm = true
-                            case .help: showHelp = true
-                            case .about: openWindow(id: "about")
-                            case nil: break
-                            }
-                        }), options: [
-                            WorkspaceOption(value: .doctor, title: t("action.doctor")),
-                            WorkspaceOption(value: .open, title: t("action.open")),
-                            WorkspaceOption(value: .restore, title: t("action.restore"),
-                                enabled: !model.busy && model.exists(model.target), destructive: true),
-                            WorkspaceOption(value: .help, title: t("help.title")),
-                            WorkspaceOption(value: .about, title: t("about.title"))
-                        ], symbol: "ellipsis").frame(width: 62).id("workspace-actions").accessibilityLabel(l("更多操作", "More actions"))
-
-                    WorkspaceDropdown(title: l("界面语言", "Interface language"), selection: $copy.lang,
-                        options: Lang.allCases.map { WorkspaceOption(value: $0, title: languageTitle($0)) },
-                        symbol: "character.bubble").frame(width: 62).id("workspace-language").accessibilityLabel(l("界面语言", "Interface language"))
-                }
-                .frame(width: 136, height: 38)
-                .accessibilityElement(children: .contain)
-            }.sharedBackgroundVisibility(.hidden)
-        }
+        .scrollIndicators(.never)
         .disabled(applyingSelection || mods.busy)
         .onAppear {
             model.loadFonts()
@@ -212,58 +261,47 @@ struct WorkspaceView: View {
             permissionGranted = nil
             model.appMgmtDenied = false
         }
-        .alert(l("应用到正式 Claude？", "Apply to the main Claude?"), isPresented: $showApplyConfirm) {
-            Button(t("sheet.cancel"), role: .cancel) {}
-            Button(t("sheet.apply.go")) { runSelectedChanges() }
-        } message: {
-            Text(l("将先执行所选 Mods 更改，再备份 Claude、修改样式并重新签名。Mods 已完成的更改独立保留。重新签名后 Claude 自带的自动更新可能失效，更新 Claude 前请先还原。", "Selected Mods changes run first, followed by the Claude backup, style patch and signing. Completed Mods changes are kept independently. Signing can stop Claude's built-in updates; restore before updating Claude."))
-        }
-        .alert(l("请先退出 Claude", "Quit Claude first"), isPresented: $showNeedsQuit) {
-            Button(l("知道了", "OK"), role: .cancel) {}
-        } message: {
-            Text(l("从 Claude 菜单选择“退出 Claude”，再点击“应用设置”。只关闭窗口不会退出应用。", "Choose Quit Claude from the Claude menu, then apply settings again. Closing the window does not quit the app."))
-        }
-        .alert(t("sheet.restore.title"), isPresented: $showRestoreConfirm) {
-            Button(t("sheet.cancel"), role: .cancel) {}
-            Button(t("action.restore"), role: .destructive) { model.uninstall(); tab = .logs }
-        } message: { Text(t("sheet.restore.body", ["{target}": model.target.label])) }
-        .alert(t("sheet.create.title"), isPresented: $showTestConfirm) {
-            Button(t("sheet.cancel"), role: .cancel) {}
-            Button(model.exists(.testCopy) ? t("target.rebuild") : t("target.create")) {
-                model.rebuildTestCopy(); tab = .logs
-            }
-        } message: { Text(t("sheet.create.body")) }
-        .alert(t("sheet.delete.title"), isPresented: $showRemoveConfirm) {
-            Button(t("sheet.cancel"), role: .cancel) {}
-            Button(t("sheet.delete.ok"), role: .destructive) {
-                model.target = .production
-                model.removeTestCopy(); tab = .logs
-            }
-        } message: { Text(t("sheet.delete.body")) }
-        .alert(t("sheet.restart.title"), isPresented: $showSuccess) {
-            Button(t("sheet.ok")) {}
-        } message: { Text(t("sheet.restart.body")) }
         .sheet(item: $themeDraft) { draft in WorkspaceThemeNameSheet(model: model, draft: draft) }
-        .alert(l("删除主题？", "Delete theme?"), isPresented: Binding(get: { deleteTheme != nil }, set: { if !$0 { deleteTheme = nil } })) {
-            Button(t("sheet.cancel"), role: .cancel) { deleteTheme = nil }
-            Button(l("删除", "Delete"), role: .destructive) {
-                if let theme = deleteTheme { model.deleteTheme(theme) }; deleteTheme = nil
+        .sheet(item: $prompt, onDismiss: {
+            let action = confirmedAction
+            confirmedAction = nil
+            action?()
+        }) { item in
+            VStack(alignment: .leading, spacing: 16) {
+                Text(item.title).font(.title2.bold())
+                Text(item.message).fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Spacer()
+                    if item.action != nil {
+                        Button(t("sheet.cancel")) { prompt = nil }
+                            .buttonStyle(WorkspaceActionStyle()).keyboardShortcut(.cancelAction)
+                    }
+                    Button(item.confirm) {
+                        confirmedAction = item.action
+                        prompt = nil
+                    }
+                    .buttonStyle(WorkspaceActionStyle(prominent: true, destructive: item.destructive))
+                }
             }
-        } message: { Text(deleteTheme?.name ?? "") }
-        .sheet(isPresented: $showApplying) { applyingSheet }
-        .sheet(isPresented: $showHelp) { helpSheet }
+            .padding(26).frame(width: 440)
+            .focusEffectDisabled()
+        }
+        .sheet(isPresented: $showApplying) { applyingSheet.scrollIndicators(.never) }
+        .sheet(isPresented: $showHelp) { helpSheet.scrollIndicators(.never) }
     }
 
     var heading: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 6) {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(tab.title(lang))
-                    .font(.system(size: 32, weight: .semibold))
+                    .font(.system(size: 21, weight: .semibold))
                     .foregroundStyle(ink)
                 Text(subtitle)
-                    .font(.system(size: 14)).foregroundStyle(.secondary)
+                    .font(.system(size: 12)).foregroundStyle(.secondary)
             }
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .gesture(WindowDragGesture())
             if tab != .overview && tab != .mods {
                 WorkspaceDropdown(title: l("目标", "Target"), selection: Binding(
                     get: { model.target },
@@ -271,7 +309,10 @@ struct WorkspaceView: View {
                 ), options: availableTargets.map { WorkspaceOption(value: $0, title: $0.label) })
                 .frame(width: 180)
             }
+            actions
         }
+        .padding(.horizontal, 20)
+        .frame(height: 72)
     }
 
     var subtitle: String {
@@ -334,13 +375,6 @@ struct WorkspaceView: View {
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 14)
-        .background(surface)
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .overlay {
-            RoundedRectangle(cornerRadius: 20)
-                .strokeBorder(ink.opacity(0.08), lineWidth: 1)
-        }
-        .shadow(color: .black.opacity(colorScheme == .dark ? 0.24 : 0.10), radius: 20, y: 8)
         .animation(motion, value: model.hasUnapplied)
     }
 
@@ -362,9 +396,7 @@ struct WorkspaceView: View {
                     (!mods.queue.isEmpty && !mods.canMutate) ||
                     (includeStyleChanges && !styleEligible))
         }
-        .padding(18).background(surface, in:RoundedRectangle(cornerRadius:20))
-        .overlay(RoundedRectangle(cornerRadius:20).strokeBorder(ink.opacity(0.08)))
-        .shadow(color:.black.opacity(colorScheme == .dark ? 0.24 : 0.10), radius:20, y:8)
+        .padding(18)
     }
 
     // MARK: Actions and sheets
@@ -382,9 +414,18 @@ struct WorkspaceView: View {
         model.refresh(.custom)
     }
 
+    func showQuitPrompt() {
+        prompt = Prompt(title: l("请先退出 Claude", "Quit Claude first"),
+                        message: l("从 Claude 菜单选择“退出 Claude”，再点击“应用设置”。只关闭窗口不会退出应用。", "Choose Quit Claude from the Claude menu, then apply settings again. Closing the window does not quit the app."))
+    }
+
     func beginApply() {
-        if (tab != .mods || includeStyleChanges) && model.targetRunning { showNeedsQuit = true; return }
-        if (tab != .mods || includeStyleChanges) && model.target == .production { showApplyConfirm = true }
+        if (tab != .mods || includeStyleChanges) && model.targetRunning { showQuitPrompt(); return }
+        if (tab != .mods || includeStyleChanges) && model.target == .production {
+            prompt = Prompt(title: l("应用到正式 Claude？", "Apply to the main Claude?"),
+                            message: l("将先执行所选 Mods 更改，再备份 Claude、修改样式并重新签名。Mods 已完成的更改独立保留。重新签名后 Claude 自带的自动更新可能失效，更新 Claude 前请先还原。", "Selected Mods changes run first, followed by the Claude backup, style patch and signing. Completed Mods changes are kept independently. Signing can stop Claude's built-in updates; restore before updating Claude."),
+                            confirm: t("sheet.apply.go"), action: runSelectedChanges)
+        }
         else { runSelectedChanges() }
     }
 
@@ -435,14 +476,14 @@ struct WorkspaceView: View {
     }
 
     func runApply() {
-        guard !model.targetRunning else { showNeedsQuit = true; return }
+        guard !model.targetRunning else { showQuitPrompt(); return }
         showApplying = true
         model.install { ok in
             showApplying = false
             tab = .logs
             if ok {
                 model.openTarget()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showSuccess = true }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { prompt = Prompt(title: t("sheet.restart.title"), message: t("sheet.restart.body")) }
             }
         }
     }

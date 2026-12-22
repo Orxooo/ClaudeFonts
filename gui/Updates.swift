@@ -36,7 +36,7 @@ final class UpdateWatcher: ObservableObject {
         guard !checking else { return }; checking = true; message = ""
         var request = URLRequest(url: Updater.endpoint); request.timeoutInterval = 20
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.setValue("CCSkin/" + Updater.version, forHTTPHeaderField: "User-Agent")
+        request.setValue("ClaudeFonts/" + Updater.version, forHTTPHeaderField: "User-Agent")
         URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
             DispatchQueue.main.async {
                 guard let self else { return }; self.checking = false

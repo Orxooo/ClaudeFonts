@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/header-dark.svg">
-  <img src="docs/assets/header-light.svg" alt="CC#Skin — Fonts, themes and Mods for Claude" width="100%">
+  <img src="docs/assets/header-light.svg" alt="ClaudeFonts — Fonts, themes and Mods for Claude" width="100%">
 </picture>
 
 <p align="center">Customize Claude's fonts and colors. Manage Claude Code Mods.</p>
@@ -11,7 +11,7 @@
 </p>
 <p align="center"><sub>macOS 26+ · Apple Silicon</sub></p>
 
-<img src="docs/assets/fonts.png" alt="CC#Skin font and reading-layout settings" width="100%">
+<img src="docs/assets/fonts.png" alt="ClaudeFonts font and reading-layout settings" width="100%">
 
 ## Features
 
@@ -27,7 +27,7 @@
 
 ## Install
 
-1. Download the ZIP, extract it and move `CC#Skin.app` to Applications.
+1. Download the ZIP, extract it and move `ClaudeFonts.app` to Applications.
 2. Open the app and check App Management access in Overview.
 3. Select Claude, adjust your settings, then quit Claude before applying them.
 

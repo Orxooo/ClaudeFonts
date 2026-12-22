@@ -1,4 +1,4 @@
-CC#Skin bundled marketplace metadata. No third-party plugin code is included.
+ClaudeFonts bundled marketplace metadata. No third-party plugin code is included.
 
 omarcevi/claudemods — CC0 1.0
 https://github.com/omarcevi/claudemods

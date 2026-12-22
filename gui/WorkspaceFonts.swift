@@ -79,8 +79,7 @@ extension WorkspaceView {
                     .font(.system(size: 11)).foregroundStyle(.secondary)
             }
             .padding(26).frame(maxWidth: .infinity, alignment: .leading).frame(height: 194)
-            .background(surface, in: RoundedRectangle(cornerRadius: 32))
-            .shadow(color: .black.opacity(colorScheme == .dark ? 0.1 : 0.035), radius: 12, y: 4)
+            .floatingCard(22)
             VStack(alignment: .leading, spacing: 18) {
                 Text(l("英文预览", "English preview"))
                     .font(.system(size: 11, weight: .semibold)).foregroundStyle(accent)
@@ -90,7 +89,8 @@ extension WorkspaceView {
                     .foregroundStyle(ink).lineLimit(2).minimumScaleFactor(0.6)
             }
             .padding(26).frame(width: 240, alignment: .leading).frame(height: 194)
-            .background(accent.opacity(0.09), in: RoundedRectangle(cornerRadius: 32))
+            .background(accent.opacity(0.09), in: RoundedRectangle(cornerRadius: 22))
+            .floatingCard()
         }
         .animation(motion, value: model.fontScale)
         .animation(motion, value: model.fontScaleLatin)

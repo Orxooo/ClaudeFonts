@@ -1,6 +1,6 @@
-# CC#Skin architecture
+# ClaudeFonts architecture
 
-CC#Skin is an independently developed native macOS application. Its client,
+ClaudeFonts is an independently developed native macOS application. Its client,
 command-line engine, archive handling, styling, backup and recovery logic are
 implemented in this repository using Swift, SwiftUI, AppKit, CoreText and
 macOS system tools. The project distributes neither Claude code nor font files.
@@ -63,4 +63,4 @@ copy sign-in or conversations. Operations are local; release checks contact
 GitHub. The distributed app has no third-party package dependency. Browser
 regression tooling is used only during development.
 
-CC#Skin retains the claudefont bundle identifier and storage paths for in-place upgrades. Community catalog refreshes contact GitHub; installed Mods use the external official Claude Code CLI. Four source partitions have independent refresh/cache fallback. Repository metrics and local detail counts are distinct values; the native grid uses `ModsFilterControl.swift` to keep selection controls equal in width. No third-party plugin code is bundled.
+ClaudeFonts retains the claudefont bundle identifier and storage paths for in-place upgrades. Community catalog refreshes contact GitHub; installed Mods use the external official Claude Code CLI. Four source partitions have independent refresh/cache fallback. Repository metrics and local detail counts are distinct values; the native grid uses `ModsFilterControl.swift` to keep selection controls equal in width. No third-party plugin code is bundled.

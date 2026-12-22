@@ -8,11 +8,28 @@ enum WorkspaceDesign {
     static func ink(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0xEEEAE4 : 0x292A2C) }
     static func canvas(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0x222222 : 0xF5F3EF) }
     static func surface(_ scheme: ColorScheme) -> Color { Color(hex: scheme == .dark ? 0x2D2D2D : 0xFFFEFC) }
-    static let radius: CGFloat = 28
+    static let radius: CGFloat = 18
+}
+
+extension View {
+    func floatingCard(_ radius: CGFloat = 22) -> some View {
+        background {
+            let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+            shape.fill(.background.opacity(0.68))
+                .background(.thinMaterial, in: shape)
+                .overlay(shape.strokeBorder(.primary.opacity(0.065)))
+                .shadow(color: .black.opacity(0.065), radius: 8, y: 4)
+        }
+    }
+
+    func floatingBar() -> some View {
+        glassEffect(.regular, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
 }
 
 struct WorkspaceActionStyle: ButtonStyle {
     var prominent = false
+    var destructive = false
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.isEnabled) private var enabled
     @Environment(\.isFocused) private var focused
@@ -24,7 +41,7 @@ struct WorkspaceActionStyle: ButtonStyle {
             .foregroundStyle(prominent ? .white : Color.primary)
             .padding(.horizontal, 20)
             .frame(minHeight: 40)
-            .background(prominent ? WorkspaceDesign.accent : WorkspaceDesign.surface(colorScheme),
+            .background(prominent ? (destructive ? Color.red : WorkspaceDesign.accent) : WorkspaceDesign.surface(colorScheme),
                         in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(
                 focused ? WorkspaceDesign.accent : Color.primary.opacity(prominent ? 0 : 0.08), lineWidth: focused ? 1.5 : 1))
@@ -53,11 +70,11 @@ final class WorkspaceScaleCell: NSSliderCell {
     override func drawBar(inside rect: NSRect, flipped: Bool) {
         let track = NSRect(x: rect.minX, y: rect.midY - 2.5, width: rect.width, height: 5)
         NSColor.labelColor.withAlphaComponent(0.09).setFill()
-        NSBezierPath(roundedRect: track, xRadius: 2.5, yRadius: 2.5).fill()
+        NSBezierPath(roundedRect: track, xRadius: 1.5, yRadius: 1.5).fill()
         let progress = CGFloat((doubleValue - minValue) / (maxValue - minValue))
         let fill = NSRect(x: track.minX, y: track.minY, width: track.width * progress, height: track.height)
         NSColor(calibratedRed: 0.655, green: 0.369, blue: 0.275, alpha: 1).setFill()
-        NSBezierPath(roundedRect: fill, xRadius: 2.5, yRadius: 2.5).fill()
+        NSBezierPath(roundedRect: fill, xRadius: 1.5, yRadius: 1.5).fill()
     }
 
     override func drawKnob(_ knobRect: NSRect) {
@@ -68,7 +85,7 @@ final class WorkspaceScaleCell: NSSliderCell {
         path.lineWidth = 1.5; path.stroke()
         NSColor(calibratedRed: 0.655, green: 0.369, blue: 0.275, alpha: 0.65).setFill()
         NSBezierPath(roundedRect: NSRect(x: thumb.midX - 1, y: thumb.midY - 4, width: 2, height: 8),
-                     xRadius: 1, yRadius: 1).fill()
+                     xRadius: 0.5, yRadius: 0.5).fill()
     }
 }
 
@@ -219,6 +236,7 @@ struct WorkspaceDropdown<Value: Hashable>: View {
                             }
                         }
                     }
+                    .scrollIndicators(.never)
                     .frame(height: min(CGFloat(max(1, filtered.count)) * 37, 296))
                     .onAppear { proxy.scrollTo(selection, anchor: .center) }
                 }
@@ -283,8 +301,7 @@ extension WorkspaceView {
     func panel<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 0) { content() }
             .padding(.horizontal, 21)
-            .background(surface, in: RoundedRectangle(cornerRadius: 28))
-            .overlay(RoundedRectangle(cornerRadius: 28).strokeBorder(ink.opacity(0.035)))
+            .floatingCard()
     }
 
     func settingsRow<Control: View>(_ title: String, subtitle: String? = nil,
@@ -335,7 +352,7 @@ extension WorkspaceView {
             Text(value).font(.system(size: 21, weight: .semibold, design: .rounded)).foregroundStyle(ink)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(quiet, in: RoundedRectangle(cornerRadius: 24))
+        .floatingCard()
     }
 
     func alertStrip(_ symbol: String, _ title: String, _ body: String, color: Color) -> some View {
@@ -349,5 +366,6 @@ extension WorkspaceView {
         }
         .padding(16)
         .background(color.opacity(0.09), in: RoundedRectangle(cornerRadius: WorkspaceDesign.radius))
+        .floatingCard(WorkspaceDesign.radius)
     }
 }

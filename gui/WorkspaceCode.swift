@@ -27,7 +27,7 @@ extension WorkspaceView {
                             .padding(.horizontal, 12).frame(maxWidth: .infinity).frame(height: 38)
                             .background {
                                 if selectedCodeRegion == region {
-                                    RoundedRectangle(cornerRadius: 12).fill(surface)
+                                    RoundedRectangle(cornerRadius: 12).fill(accent.opacity(0.13))
                                         .matchedGeometryEffect(id: "region-selection", in: previewSelection)
                                 }
                             }
@@ -36,7 +36,7 @@ extension WorkspaceView {
                         .accessibilityAddTraits(selectedCodeRegion == region ? .isSelected : [])
                 }
             }
-            .padding(5).background(ink.opacity(0.045), in: RoundedRectangle(cornerRadius: 12))
+            .padding(5).floatingCard(16)
             .animation(motion, value: selectedCodeRegion)
             codeRegionPreview
             sectionTitle(l("通用代码设置", "Shared code settings"), symbol: "curlybraces")
@@ -128,7 +128,7 @@ extension WorkspaceView {
             .background(accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 20))
         }
         .padding(24)
-        .background(surface, in: RoundedRectangle(cornerRadius: 32))
+        .floatingCard(22)
         .shadow(color: .black.opacity(colorScheme == .dark ? 0.1 : 0.035), radius: 12, y: 4)
         .animation(motion, value: selectedCodeRegion)
         .animation(motion, value: setting.scale)

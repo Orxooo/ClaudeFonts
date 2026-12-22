@@ -13,7 +13,7 @@ struct WorkspaceAboutView: View {
                 Image(nsImage: NSApplication.shared.applicationIconImage)
                     .resizable().frame(width: 76, height: 76)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("CC#Skin").font(.system(size: 26, weight: .semibold))
+                    Text("ClaudeFonts").font(.system(size: 26, weight: .semibold))
                     Text(t("about.version", [
                         "{v}": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—",
                         "{b}": Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
@@ -25,13 +25,13 @@ struct WorkspaceAboutView: View {
             Text(t("about.tagline"))
                 .font(.system(size: 14)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Divider()
+
             HStack(spacing: 13) {
                 aboutPillar("textformat", l("字体", "Type"))
                 aboutPillar("curlybraces", l("代码", "Code"))
                 aboutPillar("circle.lefthalf.filled", l("背景", "Background"))
             }
-            Divider()
+
             HStack {
                 Text(t("about.lang"))
                 Spacer()
@@ -41,13 +41,17 @@ struct WorkspaceAboutView: View {
                     WorkspaceOption(value: Lang.en, title: "English")
                 ]).frame(width: 180)
             }
-            Toggle(t("update.auto"), isOn: $autoCheck).toggleStyle(.switch)
+            Toggle(t("update.auto"), isOn: $autoCheck).toggleStyle(.checkbox)
             UpdateCheckButton()
             Text(t("about.footer"))
                 .font(.system(size: 11.5)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(29)
+        .padding(24)
+        .floatingCard()
+        .padding(14)
+        .background(.thinMaterial)
+        .background { Color.clear.gesture(WindowDragGesture()) }
         .frame(width: 490)
         .tint(WorkspaceDesign.accent)
         .focusEffectDisabled()
@@ -60,6 +64,6 @@ struct WorkspaceAboutView: View {
         }
         .foregroundStyle(WorkspaceDesign.accent)
         .frame(maxWidth: .infinity).frame(height: 80)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 24))
+        .floatingCard()
     }
 }

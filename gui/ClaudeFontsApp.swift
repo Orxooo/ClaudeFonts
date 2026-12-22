@@ -28,19 +28,22 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-struct CCSkinApplication: App {
+struct ClaudeFontsApplication: App {
+    @Environment(\.openWindow) private var openWindow
     @NSApplicationDelegateAdaptor(ApplicationDelegate.self) private var delegate
     var body: some Scene {
-        Window("CC#Skin", id: "workspace") { WorkspaceView() }
+        Window("ClaudeFonts", id: "workspace") { WorkspaceView() }
+            .windowStyle(.hiddenTitleBar)
             .defaultSize(width: 1280, height: 760)
             .commands {
                 CommandGroup(replacing: .appInfo) {
                     Button(t("about.title")) {
-                        NSApplication.shared.sendAction(#selector(NSApplication.orderFrontStandardAboutPanel(_:)), to: nil, from: nil)
+                        openWindow(id: "about")
                     }
                 }
             }
         Window(t("about.title"), id: "about") { WorkspaceAboutView() }
+            .windowStyle(.hiddenTitleBar)
             .windowResizability(.contentSize)
     }
 }

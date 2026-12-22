@@ -14,7 +14,7 @@ shasum -a 256 CCSkin-macOS-arm64.zip
 
 发行包使用 Apple 开发证书签名，未经 Apple 公证。若 macOS 拦截首次打开，确认来源和摘要后，在「系统设置 → 隐私与安全性」选择「仍要打开」。
 
-当前发行包和源码构建产物均为 `CC#Skin.app`。预览使用示例内容。Mods 用法见 [Mods 说明](MODS.md)。
+当前发行包和源码构建产物均为 `ClaudeFonts.app`。预览使用示例内容。Mods 用法见 [Mods 说明](MODS.md)。
 
 ## 权限与应用
 
@@ -44,7 +44,7 @@ shasum -a 256 CCSkin-macOS-arm64.zip
 
 应用设置会重新签名 Claude，此后 Claude 自带的自动更新可能无法通过签名校验，部分通过网页打开 Claude 的链接也可能失效。需要更新 Claude 时，先退出 Claude 并在「更多操作」中选择「还原应用」，完成更新后重新检查兼容性，再应用已保存的设置。
 
-CC#Skin 发现新版本时会提示，更新需要手动下载替换。
+ClaudeFonts 发现新版本时会提示，更新需要手动下载替换。
 
 ## 本机数据与问题反馈
 
@@ -56,7 +56,7 @@ CC#Skin 发现新版本时会提示，更新需要手动下载替换。
 
 操作在本机执行，更新检查、目录刷新与仓库热度刷新访问 GitHub。工具不会上传聊天记录、登录信息或 API 密钥。
 
-通过 [Issues](https://github.com/Orxooo/CCSkin/issues/new/choose) 提供系统、Claude、CC#Skin 版本与构建号、目标类型、复现步骤和日志。提交前请移除用户名、私人路径、聊天内容与登录资料。
+通过 [Issues](https://github.com/Orxooo/CCSkin/issues/new/choose) 提供系统、Claude、ClaudeFonts 版本与构建号、目标类型、复现步骤和日志。提交前请移除用户名、私人路径、聊天内容与登录资料。
 
 ## English
 
@@ -72,7 +72,7 @@ Extract the ZIP and move the app to Applications.
 
 Release packages are signed with an Apple development certificate and are not notarized. If macOS blocks the first launch, verify the source and checksum, then choose **Open Anyway** in **System Settings → Privacy & Security**.
 
-Current packages and source builds both produce `CC#Skin.app`. Previews use sample content. See the [Mods guide](MODS.md) for plugin management.
+Current packages and source builds both produce `ClaudeFonts.app`. Previews use sample content. See the [Mods guide](MODS.md) for plugin management.
 
 ### Access and applying changes
 
@@ -102,7 +102,7 @@ Recorded runtime verification covers startup and Songti rendering on Claude 2.19
 
 Applying settings re-signs Claude. Its built-in updater may then reject new versions, and some web links that open Claude may stop working. To update Claude, quit it and choose **Restore app** in **More actions**; after the update, check compatibility before applying saved settings again.
 
-CC#Skin notifies you about new releases; updates install manually.
+ClaudeFonts notifies you about new releases; updates install manually.
 
 ### Local data and issue reports
 
@@ -114,4 +114,4 @@ The rename preserves the bundle ID, CLI command and data directories. A normal a
 
 Operations run locally; release checks, catalog refresh and repository metrics contact GitHub. The tool does not upload conversations, login data or API keys.
 
-Use [Issues](https://github.com/Orxooo/CCSkin/issues/new/choose) with system, Claude and CC#Skin versions/build numbers, target type, reproduction steps and logs. Remove usernames, private paths, conversation content and login data before submitting.
+Use [Issues](https://github.com/Orxooo/CCSkin/issues/new/choose) with system, Claude and ClaudeFonts versions/build numbers, target type, reproduction steps and logs. Remove usernames, private paths, conversation content and login data before submitting.

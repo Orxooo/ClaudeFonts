@@ -12,7 +12,6 @@ struct ModsView: View {
     @State private var query = ModsQuery()
     @State private var visibleLimit = 40
     @State private var detail: ModListing?
-    @Environment(\.colorScheme) private var scheme
     private let accent = Color(hex:0xA75E46)
 
     var body: some View {
@@ -55,7 +54,7 @@ struct ModsView: View {
         .task { await store.start() }
         .onChange(of:search) { _,_ in visibleLimit = 40 }
         .onChange(of:query) { _,_ in visibleLimit = 40 }
-        .sheet(item:$detail) { entry in detailView(entry) }
+        .sheet(item:$detail) { entry in detailView(entry).buttonStyle(WorkspaceActionStyle()) }
     }
 
     private var statusCard: some View {
@@ -86,7 +85,7 @@ struct ModsView: View {
             Text(l("社区扩展会在本机执行代码；安装前可打开源码查看。", "Community extensions run code on your Mac. Open the source before installing."))
                 .font(.system(size:11)).foregroundStyle(.secondary)
         }.padding(22).frame(maxWidth:.infinity, alignment:.leading)
-            .background(cardColor, in:RoundedRectangle(cornerRadius:22))
+            .floatingCard(22)
     }
 
     private var discovery: some View {
@@ -155,7 +154,7 @@ struct ModsView: View {
                 .init(id:"stars",title:l("热度 · 仓库 Stars", "Repository Stars")),.init(id:"updated",title:l("最近更新 · 仓库", "Recently pushed")),
                 .init(id:"name",title:l("名称 A–Z", "Name A–Z")),.init(id:"localViews",title:l("本机浏览次数", "Local views"))])
         }.frame(maxWidth:.infinity,alignment:.leading).padding(20)
-            .background(cardColor,in:RoundedRectangle(cornerRadius:16))
+            .floatingCard(16)
     }
 
     private func filterField(_ label: String, selection: Binding<String>, options: [ModsFilterControl.Option]) -> some View {
@@ -253,7 +252,7 @@ struct ModsView: View {
             VStack(alignment:.leading, spacing:12) {
                 Text(l("添加 GitHub 市场", "Add a GitHub marketplace")).font(.system(size:18, weight:.semibold))
                 HStack {
-                    TextField("owner/repo", text:$repository).textFieldStyle(.roundedBorder)
+                    TextField("owner/repo", text:$repository).modifier(WorkspaceInputStyle())
                         .accessibilityLabel(l("GitHub 仓库", "GitHub repository"))
                     Button(l("添加仓库", "Add repository")) {
                         let value = repository
@@ -262,7 +261,7 @@ struct ModsView: View {
                 }
                 Text(l("添加会立即调用官方 CLI 注册市场；不会自动安装其中插件。", "Adding registers the marketplace immediately through the official CLI. Its plugins are not installed automatically."))
                     .font(.system(size:11)).foregroundStyle(.secondary)
-            }.padding(20).background(cardColor, in:RoundedRectangle(cornerRadius:20))
+            }.padding(20).floatingCard(20)
             ForEach(store.marketplaces.filter { matches([$0.name,$0.repo ?? ""]) }) { market in
                 row(title:market.name, detail:market.repo ?? market.source ?? "", footnote:"") { EmptyView() }
             }
@@ -318,7 +317,6 @@ struct ModsView: View {
     private func matches(_ values: [String]) -> Bool {
         search.isEmpty || values.contains { $0.localizedCaseInsensitiveContains(search) }
     }
-    private var cardColor: Color { Color(hex:scheme == .dark ? 0x2D2D2D : 0xFFFEFC) }
     private func empty(_ text: String) -> some View {
         Text(text).font(.system(size:14)).foregroundStyle(.secondary)
             .frame(maxWidth:.infinity, minHeight:85)
@@ -336,7 +334,7 @@ struct ModsView: View {
             }
             HStack { Spacer(); actions() }.font(.system(size:12))
         }.padding(18).frame(maxWidth:.infinity, alignment:.leading)
-            .background(cardColor, in:RoundedRectangle(cornerRadius:20))
+            .floatingCard(20)
             .overlay(RoundedRectangle(cornerRadius:20).strokeBorder(Color.primary.opacity(0.06)))
     }
 }

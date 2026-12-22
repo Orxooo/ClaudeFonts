@@ -16,7 +16,7 @@
 
 第三方 Mods 会在本机执行代码，安装前可从条目打开源码。首次打开本页只读取 CLI 状态，不会自动注册市场或安装插件。
 
-Focused checks: `swiftc -parse-as-library gui/ModsCore.swift tests/check_mods.swift -o /tmp/CC#Skin-mods-check && /tmp/CC#Skin-mods-check`。隔离 CLI 检查还可传入 `MODS_TEST_CLI`、`MODS_TEST_CONFIG`；store 检查使用 `tests/check_mods_store.swift`，另需 `MODS_TEST_MARKET` 指向无 hooks 的本地测试市场。不要对日常配置运行测试变更。
+Focused checks: `swiftc -parse-as-library gui/ModsCore.swift tests/check_mods.swift -o /tmp/ClaudeFonts-mods-check && /tmp/ClaudeFonts-mods-check`。隔离 CLI 检查还可传入 `MODS_TEST_CLI`、`MODS_TEST_CONFIG`；store 检查使用 `tests/check_mods_store.swift`，另需 `MODS_TEST_MARKET` 指向无 hooks 的本地测试市场。不要对日常配置运行测试变更。
 
 
 ## Mods entry (CC#Skin 1.1.0)
@@ -27,7 +27,7 @@ Combine source, category, installation status and search. Sort by repository Sta
 
 Repositories includes the four source cards, custom markets and links to larger external directories. Browsing never registers a market. Applying an explicit selected install may add its source, with a fresh identity check to reject conflicting marketplace names.
 
-Install the [official Claude Code CLI](https://code.claude.com/docs/en/setup) **2.1.287 or later** first. CC#Skin checks `~/.local/bin/claude`, Homebrew, `/usr/local/bin` and PATH; `CLAUDEFONT_CLAUDE_CLI` can specify a custom executable at launch. Mods use the current user's Claude Code configuration shared by the terminal and local Desktop Code sessions. They do not follow the main/test app target selected for typography. Verify the Desktop's bundled Claude Code version and each mod's rendering in the target session.
+Install the [official Claude Code CLI](https://code.claude.com/docs/en/setup) **2.1.287 or later** first. ClaudeFonts checks `~/.local/bin/claude`, Homebrew, `/usr/local/bin` and PATH; `CLAUDEFONT_CLAUDE_CLI` can specify a custom executable at launch. Mods use the current user's Claude Code configuration shared by the terminal and local Desktop Code sessions. They do not follow the main/test app target selected for typography. Verify the Desktop's bundled Claude Code version and each mod's rendering in the target session.
 
 - Queue install, enable, disable, update or uninstall, then choose Apply selected changes. The latest request replaces an earlier request for the same plugin; queued requests can be cancelled.
 - Repositories accepts `owner/repo` or a GitHub HTTPS repository URL. Add repository registers the marketplace immediately through the official CLI. Read plugins lists searchable plugins and Mods from configured marketplaces.

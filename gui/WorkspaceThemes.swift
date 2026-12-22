@@ -46,7 +46,7 @@ extension WorkspaceView {
                                 Spacer(minLength: 0)
                             }
                             .padding(20).frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
-                            .background(selected ? accent.opacity(0.10) : surface, in: RoundedRectangle(cornerRadius: 24))
+                            .background(accent.opacity(selected ? 0.10 : 0), in: RoundedRectangle(cornerRadius: 24)).floatingCard(24)
                             .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(selected ? accent.opacity(0.45) : ink.opacity(0.06)))
                             .contentShape(RoundedRectangle(cornerRadius: 24))
                         }.buttonStyle(.plain).focusEffectDisabled().accessibilityAddTraits(selected ? .isSelected : [])
@@ -78,7 +78,11 @@ extension WorkspaceView {
                                 case .rename: model.themeError = false; themeDraft = WorkspaceThemeDraft(name: theme.name, replacing: theme.name)
                                 case .duplicate: model.duplicateTheme(theme)
                                 case .export: model.exportTheme(theme)
-                                case .delete: deleteTheme = theme
+                                case .delete:
+                                    prompt = Prompt(title: l("删除主题？", "Delete theme?"), message: theme.name,
+                                                    confirm: l("删除", "Delete"), destructive: true) {
+                                        model.deleteTheme(theme)
+                                    }
                                 case nil: break
                                 }
                             }), options: [

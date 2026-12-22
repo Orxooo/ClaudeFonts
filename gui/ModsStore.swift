@@ -168,7 +168,7 @@ import Combine
 
     nonisolated private static func fetchRemote(_ url: URL) async throws -> Data {
         var req = URLRequest(url:url); req.timeoutInterval = 20
-        req.setValue("CCSkin",forHTTPHeaderField:"User-Agent")
+        req.setValue("ClaudeFonts",forHTTPHeaderField:"User-Agent")
         if url.host == "api.github.com" { req.setValue("application/vnd.github+json",forHTTPHeaderField:"Accept") }
         let (data, response) = try await URLSession.shared.data(for:req)
         guard (response as? HTTPURLResponse)?.statusCode == 200, data.count <= 2_000_000 else {

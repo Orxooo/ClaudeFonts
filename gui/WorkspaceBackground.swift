@@ -55,8 +55,8 @@ extension WorkspaceView {
         return HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 16) {
                 Image(systemName: "line.3.horizontal.decrease")
-                Rectangle().fill(.primary.opacity(0.09)).frame(height: 7)
-                Rectangle().fill(.primary.opacity(0.09)).frame(width: 75, height: 7)
+                RoundedRectangle(cornerRadius: 2).fill(.primary.opacity(0.09)).frame(height: 7)
+                RoundedRectangle(cornerRadius: 2).fill(.primary.opacity(0.09)).frame(width: 75, height: 7)
                 Spacer()
                 Image(systemName: "plus")
             }
@@ -89,6 +89,7 @@ extension WorkspaceView {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(color, in: RoundedRectangle(cornerRadius: 32))
         .clipShape(RoundedRectangle(cornerRadius: 32))
+        .floatingCard(32)
         .foregroundStyle(textColor)
         .environment(\.colorScheme, previewDark ? .dark : .light)
         .animation(motion, value: model.bgColor)
@@ -108,8 +109,7 @@ extension WorkspaceView {
                 if selected { Image(systemName: "checkmark").foregroundStyle(accent) }
             }
             .padding(14).frame(maxWidth: .infinity, minHeight: 95)
-            .background(selected ? accent.opacity(0.10) : surface,
-                        in: RoundedRectangle(cornerRadius: 24))
+            .background(accent.opacity(selected ? 0.10 : 0), in: RoundedRectangle(cornerRadius: 24)).floatingCard(24)
             .overlay {
                 RoundedRectangle(cornerRadius: 24)
                     .strokeBorder(selected ? accent.opacity(0.45) : ink.opacity(0.06), lineWidth: 1)
@@ -138,8 +138,7 @@ extension WorkspaceView {
                 if selected { Image(systemName: "checkmark").foregroundStyle(accent) }
             }
             .padding(14).frame(maxWidth: .infinity, minHeight: 95)
-            .background(selected ? accent.opacity(0.10) : surface,
-                        in: RoundedRectangle(cornerRadius: 24))
+            .background(accent.opacity(selected ? 0.10 : 0), in: RoundedRectangle(cornerRadius: 24)).floatingCard(24)
             .overlay {
                 RoundedRectangle(cornerRadius: 24)
                     .strokeBorder(selected ? accent.opacity(0.45) : ink.opacity(0.06), lineWidth: 1)
@@ -204,7 +203,7 @@ extension WorkspaceView {
             .textSelection(.enabled)
         }
         .padding(26).frame(maxWidth: .infinity, alignment: .leading)
-        .background(surface, in: RoundedRectangle(cornerRadius: 32))
+        .floatingCard(22)
         .animation(motion, value: model.settingsSnapshot)
     }
     var darkThemePanel: some View {
@@ -224,9 +223,15 @@ extension WorkspaceView {
                     ForEach(["bg","text","link","code","added","removed"], id: \.self) { key in
                         Divider()
                         settingsRow(darkColorTitle(key)) {
-                            ColorPicker(darkColorTitle(key), selection: Binding(
+                            let color = Binding<Color>(
                                 get: { themeColor(appearanceString("dark_" + key).wrappedValue) },
-                                set: { model.appearance["dark_" + key] = $0.hexString }), supportsOpacity: false).labelsHidden()
+                                set: { model.appearance["dark_" + key] = $0.hexString })
+                            Button { backgroundPicker.open(color) } label: {
+                                RoundedRectangle(cornerRadius: 10).fill(color.wrappedValue)
+                                    .frame(width: 46, height: 32)
+                                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(ink.opacity(0.15)))
+                            }
+                            .buttonStyle(.plain).accessibilityLabel(darkColorTitle(key))
                             Text(appearanceString("dark_" + key).wrappedValue).font(.system(size: 12, design: .monospaced)).frame(width: 90)
                         }
                     }
