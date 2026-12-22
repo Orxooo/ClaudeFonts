@@ -33,7 +33,7 @@ struct ClaudeFontsApplication: App {
     @NSApplicationDelegateAdaptor(ApplicationDelegate.self) private var delegate
     var body: some Scene {
         Window("ClaudeFonts", id: "workspace") { WorkspaceView() }
-            .windowStyle(.hiddenTitleBar)
+            .windowStyle(.plain)
             .defaultSize(width: 1280, height: 760)
             .commands {
                 CommandGroup(replacing: .appInfo) {

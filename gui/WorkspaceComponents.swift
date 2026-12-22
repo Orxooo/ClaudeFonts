@@ -379,13 +379,15 @@ struct WorkspaceWindowControls: NSViewRepresentable {
             guard let window else { return }
             window.isOpaque = false
             window.backgroundColor = .clear
-            for type in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
-                window.standardWindowButton(type)?.isHidden = true
-            }
-            for button in arrangedSubviews.compactMap({ $0 as? NSButton }) {
-                button.target = window
-            }
+            window.styleMask.formUnion([.closable, .miniaturizable, .resizable])
+            window.hasShadow = true
+            window.collectionBehavior.insert(.fullScreenPrimary)
         }
+
+        // Borderless windows have no title-bar buttons for performClose or performMiniaturize.
+        @objc func closeWindow(_ sender: NSButton) { window?.close() }
+        @objc func minimizeWindow(_ sender: NSButton) { window?.miniaturize(sender) }
+        @objc func fullScreen(_ sender: NSButton) { window?.toggleFullScreen(sender) }
     }
 
     func makeNSView(context: Context) -> Controls {
@@ -393,12 +395,13 @@ struct WorkspaceWindowControls: NSViewRepresentable {
         view.orientation = .horizontal
         view.spacing = 6
         let actions: [(NSWindow.ButtonType, Selector)] = [
-            (.closeButton, #selector(NSWindow.performClose(_:))),
-            (.miniaturizeButton, #selector(NSWindow.performMiniaturize(_:))),
-            (.zoomButton, #selector(NSWindow.toggleFullScreen(_:)))
+            (.closeButton, #selector(Controls.closeWindow(_:))),
+            (.miniaturizeButton, #selector(Controls.minimizeWindow(_:))),
+            (.zoomButton, #selector(Controls.fullScreen(_:)))
         ]
         for (type, action) in actions {
             if let button = NSWindow.standardWindowButton(type, for: [.titled, .closable, .miniaturizable, .resizable]) {
+                button.target = view
                 button.action = action
                 view.addArrangedSubview(button)
             }
